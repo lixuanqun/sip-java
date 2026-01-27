@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<!--
+  SIPp REGISTER 测试场景
+  
+  使用方式:
+  sipp -sf register.xml 127.0.0.1:5060 -r 10 -l 100 -m 1000
+  
+  参数说明:
+  -r 10    : 每秒发送 10 个请求
+  -l 100   : 最大 100 个并发
+  -m 1000  : 总共发送 1000 个请求
+-->
+<scenario name="REGISTER">
+  
+  <!-- 发送 REGISTER 请求 -->
+  <send retrans="500">
+    <![CDATA[
+      REGISTER sip:[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:user[call_number]@[local_ip]>;tag=[pid]SIPpTag[call_number]
+      To: <sip:user[call_number]@[remote_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 REGISTER
+      Contact: <sip:user[call_number]@[local_ip]:[local_port]>
+      Expires: 3600
+      User-Agent: SIPp/[version]
+      Content-Length: 0
+
+    ]]>
+  </send>
+  
+  <!-- 接收 200 OK 响应 -->
+  <recv response="200" rtd="true">
+  </recv>
+  
+  <!-- 可选: 等待一段时间后注销 -->
+  <!-- 
+  <pause milliseconds="1000"/>
+  
+  <send retrans="500">
+    <![CDATA[
+      REGISTER sip:[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:user[call_number]@[local_ip]>;tag=[pid]SIPpTag[call_number]
+      To: <sip:user[call_number]@[remote_ip]>
+      Call-ID: [call_id]
+      CSeq: 2 REGISTER
+      Contact: <sip:user[call_number]@[local_ip]:[local_port]>
+      Expires: 0
+      User-Agent: SIPp/[version]
+      Content-Length: 0
+
+    ]]>
+  </send>
+  
+  <recv response="200">
+  </recv>
+  -->
+  
+</scenario>

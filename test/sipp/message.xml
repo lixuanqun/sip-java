@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<!--
+  SIPp MESSAGE 测试场景 (即时消息)
+  
+  使用方式:
+  sipp -sf message.xml 127.0.0.1:5060 -r 50 -l 200 -m 5000
+-->
+<scenario name="MESSAGE">
+  
+  <!-- 发送 MESSAGE -->
+  <send retrans="500">
+    <![CDATA[
+      MESSAGE sip:user@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:sender[call_number]@[local_ip]>;tag=[pid]SIPpTag[call_number]
+      To: <sip:user@[remote_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 MESSAGE
+      Contact: <sip:sender[call_number]@[local_ip]:[local_port]>
+      Content-Type: text/plain
+      User-Agent: SIPp/[version]
+      Content-Length: [len]
+
+      Hello from SIPp! Message number: [call_number]
+
+    ]]>
+  </send>
+  
+  <!-- 接收 200 OK -->
+  <recv response="200" rtd="true">
+  </recv>
+  
+</scenario>
