@@ -1,0 +1,71 @@
+{
+  "properties": [
+    {
+      "name": "sip.server.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 SIP 服务器",
+      "defaultValue": true
+    },
+    {
+      "name": "sip.server.host",
+      "type": "java.lang.String",
+      "description": "SIP 服务器绑定地址",
+      "defaultValue": "0.0.0.0"
+    },
+    {
+      "name": "sip.server.udp-port",
+      "type": "java.lang.Integer",
+      "description": "SIP UDP 端口",
+      "defaultValue": 5060
+    },
+    {
+      "name": "sip.server.tcp-port",
+      "type": "java.lang.Integer",
+      "description": "SIP TCP 端口",
+      "defaultValue": 5060
+    },
+    {
+      "name": "sip.server.ws-port",
+      "type": "java.lang.Integer",
+      "description": "SIP WebSocket 端口",
+      "defaultValue": 5066
+    },
+    {
+      "name": "sip.server.domain",
+      "type": "java.lang.String",
+      "description": "SIP 服务器域名",
+      "defaultValue": "localhost"
+    },
+    {
+      "name": "sip.transport.udp-enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 UDP 传输",
+      "defaultValue": true
+    },
+    {
+      "name": "sip.transport.tcp-enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 TCP 传输",
+      "defaultValue": true
+    },
+    {
+      "name": "sip.transport.ws-enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 WebSocket 传输",
+      "defaultValue": false
+    },
+    {
+      "name": "sip.transaction.timeout",
+      "type": "java.time.Duration",
+      "description": "事务超时时间",
+      "defaultValue": "32s"
+    },
+    {
+      "name": "sip.user-agent.name",
+      "type": "java.lang.String",
+      "description": "User-Agent 名称",
+      "defaultValue": "SIP-Netty-SpringBoot/1.0"
+    }
+  ],
+  "hints": []
+}

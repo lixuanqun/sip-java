@@ -8,10 +8,11 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.netty.channel.Channel;
+
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * SIP TCP 处理器
@@ -19,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SIPTCPHandler extends ChannelInboundHandlerAdapter {
     private static final Logger logger = LoggerFactory.getLogger(SIPTCPHandler.class);
     private final SIPTransport.SIPMessageHandler messageHandler;
-    private final Map<String, Channel> tcpChannels;
+    private final Map<String, io.netty.channel.Channel> tcpChannels;
     private final StringBuilder buffer = new StringBuilder();
     
     public SIPTCPHandler(SIPTransport.SIPMessageHandler messageHandler, Map<String, Channel> tcpChannels) {

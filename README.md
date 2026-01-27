@@ -1,238 +1,335 @@
-# SIP Java Protocol Stack
+# SIP Netty Spring Boot
 
-基于 Java 17 和 Netty 实现的 SIP（Session Initiation Protocol）协议栈库。
-
-**其他语言 / Other Languages:**
-- [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [हिंदी](README.hi.md)
+基于 Java 17+、Netty 和 Spring Boot 的高性能 SIP 协议栈实现。
 
 ## 特性
 
-- ✅ 完整的 SIP 消息解析和构建
-- ✅ 基于 Netty 的高性能传输层（UDP/TCP）
-- ✅ SIP 事务管理
-- ✅ 用户代理（UA）功能
-- ✅ 支持常见 SIP 方法：INVITE, REGISTER, BYE, ACK, CANCEL
-- ✅ 异步非阻塞 API
-- ✅ 完整的示例代码
+- **高性能**: 基于 Netty 4.x 非阻塞 I/O 实现
+- **多协议支持**: UDP、TCP、WebSocket 传输
+- **Spring Boot 集成**: 自动配置、配置属性、事件驱动
+- **JDK 17+**: 使用现代 Java 特性
+- **易于使用**: 注解驱动的处理器、流式构建器 API
+- **完整的 SIP 支持**: 支持 INVITE、REGISTER、BYE、ACK、CANCEL、OPTIONS、MESSAGE 等方法
 
-## 技术栈
+## 快速开始
 
-- **Java 17**
-- **Netty 4.1.104**
-- **SLF4J** (日志)
+### 1. 添加依赖
+
+```xml
+<dependency>
+    <groupId>com.sip</groupId>
+    <artifactId>sip-netty-spring-boot</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+### 2. 启用 SIP 服务器
+
+```java
+@SpringBootApplication
+@EnableSipServer
+public class MyApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}
+```
+
+### 3. 配置 (application.yml)
+
+```yaml
+sip:
+  server:
+    enabled: true
+    host: 0.0.0.0
+    udp-port: 5060
+    tcp-port: 5060
+    ws-port: 5066
+  transport:
+    udp-enabled: true
+    tcp-enabled: true
+    ws-enabled: false
+```
+
+### 4. 处理 SIP 消息
+
+#### 方式一：使用 Spring 事件监听
+
+```java
+@Component
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @EventListener
+    public void handleRequest(SipRequestEvent event) {
+        SIPRequest request = event.getRequest();
+        InetSocketAddress remoteAddress = event.getRemoteAddress();
+        String transport = event.getTransport();
+        
+        if ("INVITE".equals(request.getMethod())) {
+            // 处理 INVITE 请求
+            SIPResponse response = SipResponseBuilder.from(request)
+                .ok()
+                .build();
+            sipServer.send(response, remoteAddress, transport);
+        }
+    }
+    
+    // 使用条件监听特定方法
+    @EventListener(condition = "#event.method == 'REGISTER'")
+    public void handleRegister(SipRequestEvent event) {
+        // 处理 REGISTER 请求
+    }
+}
+```
+
+#### 方式二：使用注解驱动的处理器
+
+```java
+@SipHandler
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @SipMethod("INVITE")
+    public void handleInvite(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        // 发送 100 Trying
+        sipServer.send(
+            SipResponseBuilder.from(request).trying().build(),
+            remoteAddress,
+            transport
+        );
+        
+        // 发送 200 OK
+        sipServer.send(
+            SipResponseBuilder.from(request).ok().build(),
+            remoteAddress,
+            transport
+        );
+    }
+    
+    @SipMethod("REGISTER")
+    public void handleRegister(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(
+            SipResponseBuilder.from(request).ok().build(),
+            remoteAddress,
+            transport
+        );
+    }
+}
+```
+
+## 使用 SIP 客户端
+
+```java
+@Autowired
+private SipClient sipClient;
+
+public void makeCall() {
+    // 启动客户端
+    sipClient.start().join();
+    
+    // 发送 REGISTER
+    CompletableFuture<SIPResponse> future = sipClient.sendRegister(
+        "sip:registrar.example.com",
+        "sip:user@example.com",
+        3600
+    );
+    
+    SIPResponse response = future.get();
+    if (response.isSuccess()) {
+        System.out.println("注册成功！");
+    }
+    
+    // 发送 INVITE
+    sipClient.sendInvite(
+        "sip:callee@example.com",
+        "sip:caller@example.com",
+        sdpBody
+    ).thenAccept(resp -> {
+        if (resp.isSuccess()) {
+            System.out.println("呼叫成功！");
+        }
+    });
+}
+```
+
+## 构建器 API
+
+### 请求构建器
+
+```java
+// 创建 INVITE 请求
+SIPRequest request = SipRequestBuilder.invite("sip:bob@biloxi.com")
+    .from("sip:alice@atlanta.com")
+    .to("sip:bob@biloxi.com")
+    .via("192.168.1.1", 5060)
+    .contact("sip:alice@192.168.1.1:5060")
+    .sdp(sdpBody)
+    .build();
+
+// 创建 REGISTER 请求
+SIPRequest register = SipRequestBuilder.register("sip:registrar.example.com")
+    .from("sip:user@example.com")
+    .to("sip:user@example.com")
+    .expires(3600)
+    .build();
+
+// 创建 MESSAGE 请求
+SIPRequest message = SipRequestBuilder.message("sip:bob@biloxi.com")
+    .from("sip:alice@atlanta.com")
+    .to("sip:bob@biloxi.com")
+    .textBody("Hello, World!")
+    .build();
+```
+
+### 响应构建器
+
+```java
+// 从请求创建响应
+SIPResponse response = SipResponseBuilder.from(request)
+    .ok()
+    .contact("<sip:server@example.com>")
+    .build();
+
+// 创建各种响应
+SIPResponse trying = SipResponseBuilder.from(request).trying().build();
+SIPResponse ringing = SipResponseBuilder.from(request).ringing().build();
+SIPResponse busy = SipResponseBuilder.from(request).busyHere().build();
+SIPResponse notFound = SipResponseBuilder.from(request).notFound().build();
+```
+
+### SIP URI 工具
+
+```java
+// 解析 URI
+SipUri uri = SipUri.parse("sip:user@example.com:5060;transport=tcp");
+String host = uri.getHost();     // "example.com"
+int port = uri.getPort();        // 5060
+String transport = uri.getTransport(); // "TCP"
+
+// 构建 URI
+String uri = SipUri.builder()
+    .sip()
+    .user("alice")
+    .host("atlanta.com")
+    .port(5060)
+    .transport("tcp")
+    .build();
+// 结果: sip:alice@atlanta.com:5060;transport=tcp
+```
+
+## 配置属性
+
+| 属性 | 描述 | 默认值 |
+|------|------|--------|
+| `sip.server.enabled` | 是否启用 SIP 服务器 | `true` |
+| `sip.server.host` | 绑定地址 | `0.0.0.0` |
+| `sip.server.udp-port` | UDP 端口 | `5060` |
+| `sip.server.tcp-port` | TCP 端口 | `5060` |
+| `sip.server.ws-port` | WebSocket 端口 | `5066` |
+| `sip.server.domain` | 服务器域名 | `localhost` |
+| `sip.transport.udp-enabled` | 是否启用 UDP | `true` |
+| `sip.transport.tcp-enabled` | 是否启用 TCP | `true` |
+| `sip.transport.ws-enabled` | 是否启用 WebSocket | `false` |
+| `sip.transaction.timeout` | 事务超时 | `32s` |
+| `sip.user-agent.name` | User-Agent 名称 | `SIP-Netty-SpringBoot/1.0` |
+
+完整配置请参考 `application.yml` 示例文件。
+
+## 事件系统
+
+### 可用事件
+
+| 事件 | 描述 |
+|------|------|
+| `SipRequestEvent` | 接收到 SIP 请求时触发 |
+| `SipResponseEvent` | 接收到 SIP 响应时触发 |
+| `SipConnectionEvent` | TCP/WebSocket 连接建立或断开时触发 |
+| `SipServerEvent` | 服务器启动、停止或出错时触发 |
+
+### 请求事件便捷方法
+
+```java
+@EventListener
+public void handle(SipRequestEvent event) {
+    if (event.isInvite()) { /* ... */ }
+    if (event.isRegister()) { /* ... */ }
+    if (event.isBye()) { /* ... */ }
+    if (event.isOptions()) { /* ... */ }
+    if (event.isMessage()) { /* ... */ }
+}
+```
+
+### 响应事件便捷方法
+
+```java
+@EventListener
+public void handle(SipResponseEvent event) {
+    if (event.isProvisional()) { /* 1xx */ }
+    if (event.isSuccess()) { /* 2xx */ }
+    if (event.isError()) { /* 3xx-6xx */ }
+    if (event.isOk()) { /* 200 OK */ }
+    if (event.isRinging()) { /* 180 Ringing */ }
+}
+```
 
 ## 项目结构
 
 ```
 src/main/java/com/sip/
-├── core/              # 核心 SIP 消息模型
-│   ├── SIPMessage.java
-│   ├── SIPRequest.java
-│   ├── SIPResponse.java
-│   └── SIPHeader.java
-├── parser/            # SIP 消息解析器
-│   └── SIPParser.java
-├── transport/         # 基于 Netty 的传输层
-│   ├── SIPTransport.java
-│   ├── SIPUDPHandler.java
-│   └── SIPTCPHandler.java
-├── transaction/       # 事务管理
-│   ├── SIPTransaction.java
-│   └── SIPTransactionManager.java
-├── ua/                # 用户代理
-│   └── SIPUserAgent.java
-└── example/           # 基础示例代码
-    ├── SIPClientExample.java
-    └── SIPServerExample.java
-examples/              # 完整示例目录
-├── README.md          # 示例说明文档
-├── run-example.sh     # Linux/Mac 运行脚本
-├── run-example.bat    # Windows 运行脚本
-└── src/main/java/com/sip/examples/
-    ├── BasicExample.java
-    ├── RegisterExample.java
-    ├── CallExample.java
-    ├── CustomMessageExample.java
-    ├── MultiClientExample.java
-    └── ProxyExample.java
+├── annotation/          # 注解 (@SipHandler, @SipMethod, @EnableSipServer)
+├── autoconfigure/       # Spring Boot 自动配置
+├── client/              # SIP 客户端
+├── codec/               # Netty 编解码器
+├── config/              # 配置属性
+├── core/                # 核心类 (SIPMessage, SIPRequest, SIPResponse)
+├── event/               # Spring 事件
+├── handler/             # Netty 处理器
+├── parser/              # SIP 解析器
+├── server/              # SIP 服务器
+├── support/             # 辅助类
+├── transaction/         # 事务管理
+├── transport/           # 传输层
+├── ua/                  # 用户代理
+└── util/                # 工具类 (SipUri, SipRequestBuilder, SipResponseBuilder)
 ```
 
-## 快速开始
-
-### 1. 构建项目
+## 构建
 
 ```bash
-mvn clean compile
-```
+# 编译
+mvn compile
 
-### 2. 运行示例
-
-#### 基础示例（src/main/java/com/sip/example/）
-
-```bash
-# SIP 服务器示例
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPServerExample"
-
-# SIP 客户端示例
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPClientExample"
-```
-
-#### 完整示例（examples/ 目录）
-
-`examples/` 目录包含更多详细的示例代码：
-
-- **BasicExample** - 基本使用示例
-- **RegisterExample** - SIP 注册示例
-- **CallExample** - 完整的 SIP 呼叫流程示例
-- **CustomMessageExample** - 自定义消息处理示例
-- **MultiClientExample** - 多客户端服务器示例
-- **ProxyExample** - SIP 代理服务器示例
-
-运行示例：
-
-```bash
-# Linux/Mac
-cd examples
-./run-example.sh BasicExample
-
-# Windows
-cd examples
-run-example.bat BasicExample
-
-# 或使用 Maven
-mvn exec:java -Dexec.mainClass="com.sip.examples.BasicExample"
-```
-
-更多示例说明请查看 [examples/README.md](examples/README.md)
-
-## 使用指南
-
-### 创建 SIP 用户代理
-
-```java
-// 创建用户代理，绑定到本地地址和端口
-SIPUserAgent ua = new SIPUserAgent("127.0.0.1", 5060);
-
-// 启动用户代理
-ua.start().thenRun(() -> {
-    System.out.println("SIP UA 已启动");
-});
-```
-
-### 发送 SIP 请求
-
-```java
-// 发送 REGISTER 请求
-String registrarUri = "sip:registrar.example.com";
-String fromUri = "sip:alice@example.com";
-String contactUri = "sip:alice@127.0.0.1:5060";
-
-CompletableFuture<SIPResponse> future = ua.sendRegister(
-    registrarUri, fromUri, contactUri, 3600);
-
-future.thenAccept(response -> {
-    System.out.println("响应: " + response.getStatusCode() + " " + response.getReasonPhrase());
-});
-```
-
-### 处理接收到的消息
-
-```java
-ua.setMessageListener(new SIPUserAgent.SIPMessageListener() {
-    @Override
-    public void onRequest(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        System.out.println("收到请求: " + request.getMethod());
-        
-        // 发送响应
-        if ("INVITE".equals(request.getMethod())) {
-            SIPResponse response = new SIPResponse(200, "OK");
-            // 设置必要的头信息...
-            ua.sendResponse(response, remoteAddress, transport);
-        }
-    }
-    
-    @Override
-    public void onResponse(SIPResponse response, InetSocketAddress remoteAddress) {
-        System.out.println("收到响应: " + response.getStatusCode());
-    }
-});
-```
-
-### 手动构建 SIP 消息
-
-```java
-// 创建 SIP 请求
-SIPRequest request = new SIPRequest("INVITE", "sip:bob@example.com");
-request.setHeader("From", "sip:alice@example.com");
-request.setHeader("To", "sip:bob@example.com");
-request.setHeader("Call-ID", "call-id-123");
-request.setHeader("CSeq", "1 INVITE");
-request.setHeader("Via", "SIP/2.0/UDP 127.0.0.1:5060;branch=z9hG4bK123");
-request.setHeader("Max-Forwards", "70");
-request.setHeader("Content-Length", "0");
-
-// 解析 SIP 消息
-String messageStr = request.toByteString();
-SIPMessage parsed = SIPParser.parse(messageStr);
-```
-
-## API 文档
-
-### SIPUserAgent
-
-主要的用户代理类，提供高级 SIP 操作接口。
-
-#### 主要方法
-
-- `start()` - 启动用户代理
-- `stop()` - 停止用户代理
-- `sendInvite()` - 发送 INVITE 请求
-- `sendRegister()` - 发送 REGISTER 请求
-- `sendBye()` - 发送 BYE 请求
-- `sendAck()` - 发送 ACK 请求
-- `sendCancel()` - 发送 CANCEL 请求
-- `sendResponse()` - 发送响应消息
-- `setMessageListener()` - 设置消息监听器
-
-### SIPMessage / SIPRequest / SIPResponse
-
-SIP 消息模型类。
-
-- `getHeader()` / `setHeader()` - 获取/设置头信息
-- `getBody()` / `setBody()` - 获取/设置消息体
-- `toByteString()` - 转换为字符串格式
-
-### SIPParser
-
-SIP 消息解析器。
-
-- `parse(String)` - 解析 SIP 消息字符串
-- `parse(byte[])` - 解析 SIP 消息字节数组
-
-## 开发
-
-### 运行测试
-
-```bash
+# 测试
 mvn test
+
+# 打包
+mvn package
+
+# 安装到本地仓库
+mvn install
 ```
 
-### 打包
+## 运行示例
 
 ```bash
-mvn package
+# 启动 SIP 服务器
+mvn spring-boot:run
+
+# 以客户端模式启动
+mvn spring-boot:run -Dspring-boot.run.profiles=client
 ```
+
+## 要求
+
+- JDK 17 或更高版本
+- Maven 3.6+
+- Spring Boot 3.2+
 
 ## 许可证
 
-查看 [LICENSE](LICENSE) 文件了解详情。
-
-## 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
-## 注意事项
-
-1. 本库实现了 SIP 协议的核心功能，但可能不包含所有 SIP 扩展功能
-2. 生产环境使用前请进行充分测试
-3. 建议根据实际需求扩展功能，如 SDP 解析、认证等
+MIT License
