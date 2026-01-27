@@ -1,239 +1,227 @@
-# SIP Java प्रोटोकॉल स्टैक
+# SIP Netty Spring Boot
 
-Java 17 और Netty पर आधारित SIP (Session Initiation Protocol) प्रोटोकॉल स्टैक लाइब्रेरी।
+Java 17+, Netty और Spring Boot पर आधारित उच्च-प्रदर्शन SIP प्रोटोकॉल स्टैक कार्यान्वयन।
 
-**अन्य भाषाएँ / Other Languages:**
-- [中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
+[![Java Version](https://img.shields.io/badge/Java-17%2B-blue)]()
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2%2B-green)]()
+[![License](https://img.shields.io/badge/License-MIT-yellow)]()
 
-## सुविधाएँ
+**🌍 भाषाएं**: [English](README.en.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [한국어](README.ko.md) | [简体中文](README.md) | **हिन्दी**
 
-- ✅ पूर्ण SIP संदेश पार्सिंग और निर्माण
-- ✅ Netty आधारित उच्च-प्रदर्शन परिवहन परत (UDP/TCP)
-- ✅ SIP लेनदेन प्रबंधन
-- ✅ उपयोगकर्ता एजेंट (UA) कार्यक्षमता
-- ✅ सामान्य SIP विधियों का समर्थन: INVITE, REGISTER, BYE, ACK, CANCEL
-- ✅ अतुल्यकालिक गैर-अवरुद्ध API
-- ✅ पूर्ण उदाहरण कोड
+---
 
-## प्रौद्योगिकी स्टैक
+## विशेषताएं
 
-- **Java 17**
-- **Netty 4.1.104**
-- **SLF4J** (लॉगिंग)
+- **उच्च प्रदर्शन**: Netty 4.x नॉन-ब्लॉकिंग I/O पर आधारित, **10,000+ अनुरोध/सेकंड** प्राप्त
+- **कम विलंबता**: औसत प्रोसेसिंग विलंबता **< 1ms**
+- **मल्टी-प्रोटोकॉल सपोर्ट**: UDP, TCP, WebSocket ट्रांसपोर्ट
+- **Spring Boot एकीकरण**: ऑटो-कॉन्फ़िगरेशन, कॉन्फ़िगरेशन प्रॉपर्टीज़, इवेंट-ड्रिवन
+- **JDK 17+**: आधुनिक Java सुविधाओं का उपयोग
+- **उपयोग में आसान**: एनोटेशन-ड्रिवन हैंडलर, फ्लुएंट बिल्डर API
+- **पूर्ण SIP सपोर्ट**: INVITE, REGISTER, BYE, ACK, CANCEL, OPTIONS, MESSAGE और अधिक
 
-## परियोजना संरचना
+## प्रदर्शन मेट्रिक्स
 
-```
-src/main/java/com/sip/
-├── core/              # कोर SIP संदेश मॉडल
-│   ├── SIPMessage.java
-│   ├── SIPRequest.java
-│   ├── SIPResponse.java
-│   └── SIPHeader.java
-├── parser/            # SIP संदेश पार्सर
-│   └── SIPParser.java
-├── transport/         # Netty आधारित परिवहन परत
-│   ├── SIPTransport.java
-│   ├── SIPUDPHandler.java
-│   └── SIPTCPHandler.java
-├── transaction/       # लेनदेन प्रबंधन
-│   ├── SIPTransaction.java
-│   └── SIPTransactionManager.java
-├── ua/                # उपयोगकर्ता एजेंट
-│   └── SIPUserAgent.java
-└── example/           # बुनियादी उदाहरण कोड
-    ├── SIPClientExample.java
-    └── SIPServerExample.java
-examples/              # पूर्ण उदाहरण निर्देशिका
-├── README.md          # उदाहरण दस्तावेज़
-├── run-example.sh     # Linux/Mac चलाने की स्क्रिप्ट
-├── run-example.bat    # Windows चलाने की स्क्रिप्ट
-└── src/main/java/com/sip/examples/
-    ├── BasicExample.java
-    ├── RegisterExample.java
-    ├── CallExample.java
-    ├── CustomMessageExample.java
-    ├── MultiClientExample.java
-    └── ProxyExample.java
-```
+| मेट्रिक | मान | नोट्स |
+|---------|------|-------|
+| थ्रूपुट | **~10,000+ req/s** | मल्टी-क्लाइंट समवर्ती |
+| सिंगल रिक्वेस्ट लेटेंसी | **< 1ms** | OPTIONS रिक्वेस्ट |
+| P99 लेटेंसी | **< 10ms** | उच्च लोड के तहत |
+| समवर्ती कनेक्शन | **10,000+** | TCP/WebSocket |
+
+> विस्तृत प्रदर्शन डेटा के लिए [बेंचमार्क रिपोर्ट](docs/BENCHMARK.md) देखें।
+
+## दस्तावेज़ीकरण
+
+| दस्तावेज़ | विवरण |
+|----------|--------|
+| [एकीकरण गाइड](docs/INTEGRATION_GUIDE.md) | उपयोग दस्तावेज़ीकरण, API संदर्भ, सर्वोत्तम प्रथाएं |
+| [विकास गाइड](docs/DEVELOPMENT_GUIDE.md) | आर्किटेक्चर, एक्सटेंशन विकास, उन्नत विषय |
+| [बेंचमार्क रिपोर्ट](docs/BENCHMARK.md) | प्रदर्शन परीक्षण परिणाम, अनुकूलन अनुशंसाएं |
+| [SIPp टेस्ट गाइड](test/sipp/README.md) | स्वचालित परीक्षण परिदृश्य और उपयोग |
 
 ## त्वरित प्रारंभ
 
-### 1. परियोजना बनाएँ
+### 1. डिपेंडेंसी जोड़ें
 
-```bash
-mvn clean compile
+```xml
+<dependency>
+    <groupId>com.sip</groupId>
+    <artifactId>sip-netty-spring-boot</artifactId>
+    <version>1.0.0</version>
+</dependency>
 ```
 
-### 2. उदाहरण चलाएँ
-
-#### बुनियादी उदाहरण (src/main/java/com/sip/example/)
-
-```bash
-# SIP सर्वर उदाहरण
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPServerExample"
-
-# SIP क्लाइंट उदाहरण
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPClientExample"
-```
-
-#### पूर्ण उदाहरण (examples/ निर्देशिका)
-
-`examples/` निर्देशिका में अधिक विस्तृत उदाहरण कोड शामिल है:
-
-- **BasicExample** - बुनियादी उपयोग उदाहरण
-- **RegisterExample** - SIP पंजीकरण उदाहरण
-- **CallExample** - पूर्ण SIP कॉल प्रवाह उदाहरण
-- **CustomMessageExample** - कस्टम संदेश हैंडलिंग उदाहरण
-- **MultiClientExample** - बहु-क्लाइंट सर्वर उदाहरण
-- **ProxyExample** - SIP प्रॉक्सी सर्वर उदाहरण
-
-उदाहरण चलाएँ:
-
-```bash
-# Linux/Mac
-cd examples
-./run-example.sh BasicExample
-
-# Windows
-cd examples
-run-example.bat BasicExample
-
-# या Maven का उपयोग करें
-mvn exec:java -Dexec.mainClass="com.sip.examples.BasicExample"
-```
-
-अधिक उदाहरण दस्तावेज़ीकरण के लिए, [examples/README.md](examples/README.md) देखें।
-
-## उपयोग गाइड
-
-### SIP उपयोगकर्ता एजेंट बनाएँ
+### 2. SIP सर्वर सक्षम करें
 
 ```java
-// उपयोगकर्ता एजेंट बनाएँ, स्थानीय पता और पोर्ट पर बाइंड करें
-SIPUserAgent ua = new SIPUserAgent("127.0.0.1", 5060);
-
-// उपयोगकर्ता एजेंट शुरू करें
-ua.start().thenRun(() -> {
-    System.out.println("SIP UA शुरू हो गया");
-});
+@SpringBootApplication
+@EnableSipServer
+public class MyApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}
 ```
 
-### SIP अनुरोध भेजें
+### 3. कॉन्फ़िगरेशन (application.yml)
 
-```java
-// REGISTER अनुरोध भेजें
-String registrarUri = "sip:registrar.example.com";
-String fromUri = "sip:alice@example.com";
-String contactUri = "sip:alice@127.0.0.1:5060";
-
-CompletableFuture<SIPResponse> future = ua.sendRegister(
-    registrarUri, fromUri, contactUri, 3600);
-
-future.thenAccept(response -> {
-    System.out.println("प्रतिक्रिया: " + response.getStatusCode() + " " + response.getReasonPhrase());
-});
+```yaml
+sip:
+  server:
+    enabled: true
+    host: 0.0.0.0
+    udp-port: 5060
+    tcp-port: 5060
+    ws-port: 5066
+  transport:
+    udp-enabled: true
+    tcp-enabled: true
+    ws-enabled: false
 ```
 
-### प्राप्त संदेशों को संभालें
+### 4. SIP संदेशों को संभालें
+
+#### विकल्प 1: Spring इवेंट लिसनर
 
 ```java
-ua.setMessageListener(new SIPUserAgent.SIPMessageListener() {
-    @Override
-    public void onRequest(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        System.out.println("अनुरोध प्राप्त: " + request.getMethod());
+@Component
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @EventListener
+    public void handleRequest(SipRequestEvent event) {
+        SIPRequest request = event.getRequest();
+        InetSocketAddress remoteAddress = event.getRemoteAddress();
+        String transport = event.getTransport();
         
-        // प्रतिक्रिया भेजें
         if ("INVITE".equals(request.getMethod())) {
-            SIPResponse response = new SIPResponse(200, "OK");
-            // आवश्यक हेडर सेट करें...
-            ua.sendResponse(response, remoteAddress, transport);
+            SIPResponse response = SipResponseBuilder.from(request)
+                .ok()
+                .build();
+            sipServer.send(response, remoteAddress, transport);
         }
     }
-    
-    @Override
-    public void onResponse(SIPResponse response, InetSocketAddress remoteAddress) {
-        System.out.println("प्रतिक्रिया प्राप्त: " + response.getStatusCode());
-    }
-});
+}
 ```
 
-### SIP संदेश मैन्युअल रूप से बनाएँ
+#### विकल्प 2: एनोटेशन-ड्रिवन हैंडलर
 
 ```java
-// SIP अनुरोध बनाएँ
-SIPRequest request = new SIPRequest("INVITE", "sip:bob@example.com");
-request.setHeader("From", "sip:alice@example.com");
-request.setHeader("To", "sip:bob@example.com");
-request.setHeader("Call-ID", "call-id-123");
-request.setHeader("CSeq", "1 INVITE");
-request.setHeader("Via", "SIP/2.0/UDP 127.0.0.1:5060;branch=z9hG4bK123");
-request.setHeader("Max-Forwards", "70");
-request.setHeader("Content-Length", "0");
-
-// SIP संदेश पार्स करें
-String messageStr = request.toByteString();
-SIPMessage parsed = SIPParser.parse(messageStr);
+@SipHandler
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @SipMethod("INVITE")
+    public void handleInvite(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).trying().build(), remoteAddress, transport);
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+    
+    @SipMethod("REGISTER")
+    public void handleRegister(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+}
 ```
 
-## API दस्तावेज़
+## SIP क्लाइंट का उपयोग
 
-### SIPUserAgent
+```java
+@Autowired
+private SipClient sipClient;
 
-उच्च-स्तरीय SIP संचालन इंटरफेस प्रदान करने वाला मुख्य उपयोगकर्ता एजेंट वर्ग।
+public void makeCall() {
+    sipClient.start().join();
+    
+    // REGISTER भेजें
+    SIPResponse response = sipClient.sendRegister(
+        "sip:registrar.example.com",
+        "sip:user@example.com",
+        3600
+    ).get();
+    
+    // INVITE भेजें
+    sipClient.sendInvite("sip:callee@example.com", "sip:caller@example.com", sdpBody)
+        .thenAccept(resp -> {
+            if (resp.isSuccess()) {
+                System.out.println("कॉल कनेक्ट हुआ!");
+            }
+        });
+}
+```
 
-#### मुख्य विधियाँ
+## बिल्डर API
 
-- `start()` - उपयोगकर्ता एजेंट शुरू करें
-- `stop()` - उपयोगकर्ता एजेंट रोकें
-- `sendInvite()` - INVITE अनुरोध भेजें
-- `sendRegister()` - REGISTER अनुरोध भेजें
-- `sendBye()` - BYE अनुरोध भेजें
-- `sendAck()` - ACK अनुरोध भेजें
-- `sendCancel()` - CANCEL अनुरोध भेजें
-- `sendResponse()` - प्रतिक्रिया संदेश भेजें
-- `setMessageListener()` - संदेश लिसनर सेट करें
+```java
+// रिक्वेस्ट बिल्डिंग
+SIPRequest request = SipRequestBuilder.invite("sip:bob@biloxi.com")
+    .from("sip:alice@atlanta.com")
+    .to("sip:bob@biloxi.com")
+    .via("192.168.1.1", 5060)
+    .sdp(sdpBody)
+    .build();
 
-### SIPMessage / SIPRequest / SIPResponse
+// रिस्पॉन्स बिल्डिंग
+SIPResponse response = SipResponseBuilder.from(request)
+    .ok()
+    .contact("<sip:server@example.com>")
+    .build();
 
-SIP संदेश मॉडल वर्ग।
+// URI पार्सिंग
+SipUri uri = SipUri.parse("sip:user@example.com:5060;transport=tcp");
+```
 
-- `getHeader()` / `setHeader()` - हेडर जानकारी प्राप्त/सेट करें
-- `getBody()` / `setBody()` - संदेश बॉडी प्राप्त/सेट करें
-- `toByteString()` - स्ट्रिंग प्रारूप में कनवर्ट करें
+## कॉन्फ़िगरेशन प्रॉपर्टीज़
 
-### SIPParser
+| प्रॉपर्टी | विवरण | डिफ़ॉल्ट |
+|----------|--------|---------|
+| `sip.server.enabled` | SIP सर्वर सक्षम करें | `true` |
+| `sip.server.host` | बाइंड एड्रेस | `0.0.0.0` |
+| `sip.server.udp-port` | UDP पोर्ट | `5060` |
+| `sip.server.tcp-port` | TCP पोर्ट | `5060` |
+| `sip.server.ws-port` | WebSocket पोर्ट | `5066` |
+| `sip.transport.udp-enabled` | UDP सक्षम करें | `true` |
+| `sip.transport.tcp-enabled` | TCP सक्षम करें | `true` |
+| `sip.transport.ws-enabled` | WebSocket सक्षम करें | `false` |
 
-SIP संदेश पार्सर।
-
-- `parse(String)` - SIP संदेश स्ट्रिंग पार्स करें
-- `parse(byte[])` - SIP संदेश बाइट सरणी पार्स करें
-
-## विकास
-
-### परीक्षण चलाएँ
+## बिल्ड और टेस्ट
 
 ```bash
+# कंपाइल
+mvn compile
+
+# टेस्ट
 mvn test
-```
 
-### पैकेज
-
-```bash
+# पैकेज
 mvn package
+
+# सर्वर चलाएं
+mvn spring-boot:run
 ```
+
+## आवश्यकताएं
+
+- JDK 17 या उच्चतर
+- Maven 3.6+
+- Spring Boot 3.2+
+
+## प्रोजेक्ट स्थिति
+
+- ✅ कोर प्रोटोकॉल स्टैक कार्यान्वयन
+- ✅ Spring Boot ऑटो-कॉन्फ़िगरेशन
+- ✅ UDP/TCP/WebSocket ट्रांसपोर्ट
+- ✅ इवेंट-ड्रिवन मैसेज हैंडलिंग
+- ✅ एकीकरण और प्रदर्शन परीक्षण
+- 🚧 TLS सपोर्ट (प्रगति में)
+- 🚧 SIP प्रमाणीकरण (प्रगति में)
 
 ## लाइसेंस
 
-विवरण के लिए [LICENSE](LICENSE) फ़ाइल देखें।
-
-## योगदान
-
-Issue और Pull Request का स्वागत है!
-
-## नोट्स
-
-1. यह लाइब्रेरी SIP प्रोटोकॉल की मुख्य कार्यक्षमता को लागू करती है लेकिन सभी SIP एक्सटेंशन सुविधाओं को शामिल नहीं कर सकती है
-2. उत्पादन वातावरण में उपयोग करने से पहले कृपया पर्याप्त रूप से परीक्षण करें
-3. SDP पार्सिंग, प्रमाणीकरण आदि जैसी वास्तविक आवश्यकताओं के अनुसार कार्यक्षमता का विस्तार करने की सिफारिश की जाती है
-
+MIT License

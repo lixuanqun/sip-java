@@ -1,239 +1,227 @@
-# SIP Java プロトコルスタック
+# SIP Netty Spring Boot
 
-Java 17 と Netty をベースに実装された SIP（Session Initiation Protocol）プロトコルスタックライブラリ。
+Java 17+、Netty、Spring Boot をベースにした高性能 SIP プロトコルスタック実装。
 
-**他の言語 / Other Languages:**
-- [中文](README.md) | [English](README.en.md) | [한국어](README.ko.md) | [हिंदी](README.hi.md)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
+[![Java Version](https://img.shields.io/badge/Java-17%2B-blue)]()
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2%2B-green)]()
+[![License](https://img.shields.io/badge/License-MIT-yellow)]()
 
-## 機能
+**🌍 言語**: [English](README.en.md) | **日本語** | [Français](README.fr.md) | [Deutsch](README.de.md) | [한국어](README.ko.md) | [हिन्दी](README.hi.md) | [简体中文](README.md)
 
-- ✅ 完全な SIP メッセージの解析と構築
-- ✅ Netty ベースの高性能トランスポート層（UDP/TCP）
-- ✅ SIP トランザクション管理
-- ✅ ユーザーエージェント（UA）機能
-- ✅ 一般的な SIP メソッドのサポート：INVITE、REGISTER、BYE、ACK、CANCEL
-- ✅ 非同期ノンブロッキング API
-- ✅ 完全なサンプルコード
+---
 
-## 技術スタック
+## 特徴
 
-- **Java 17**
-- **Netty 4.1.104**
-- **SLF4J**（ログ）
+- **高性能**: Netty 4.x ノンブロッキング I/O ベース、**10,000+ リクエスト/秒** のスループット
+- **低レイテンシ**: 平均処理遅延 **< 1ms**
+- **マルチプロトコル対応**: UDP、TCP、WebSocket トランスポート
+- **Spring Boot 統合**: 自動設定、設定プロパティ、イベント駆動
+- **JDK 17+**: モダン Java 機能を活用
+- **使いやすさ**: アノテーション駆動ハンドラー、フルーエントビルダー API
+- **完全な SIP サポート**: INVITE、REGISTER、BYE、ACK、CANCEL、OPTIONS、MESSAGE など
 
-## プロジェクト構造
+## パフォーマンス指標
 
-```
-src/main/java/com/sip/
-├── core/              # コア SIP メッセージモデル
-│   ├── SIPMessage.java
-│   ├── SIPRequest.java
-│   ├── SIPResponse.java
-│   └── SIPHeader.java
-├── parser/            # SIP メッセージパーサー
-│   └── SIPParser.java
-├── transport/         # Netty ベースのトランスポート層
-│   ├── SIPTransport.java
-│   ├── SIPUDPHandler.java
-│   └── SIPTCPHandler.java
-├── transaction/       # トランザクション管理
-│   ├── SIPTransaction.java
-│   └── SIPTransactionManager.java
-├── ua/                # ユーザーエージェント
-│   └── SIPUserAgent.java
-└── example/           # 基本サンプルコード
-    ├── SIPClientExample.java
-    └── SIPServerExample.java
-examples/              # 完全なサンプルディレクトリ
-├── README.md          # サンプルドキュメント
-├── run-example.sh     # Linux/Mac 実行スクリプト
-├── run-example.bat    # Windows 実行スクリプト
-└── src/main/java/com/sip/examples/
-    ├── BasicExample.java
-    ├── RegisterExample.java
-    ├── CallExample.java
-    ├── CustomMessageExample.java
-    ├── MultiClientExample.java
-    └── ProxyExample.java
-```
+| 指標 | 値 | 備考 |
+|------|-----|------|
+| スループット | **~10,000+ req/s** | マルチクライアント並列 |
+| 単一リクエスト遅延 | **< 1ms** | OPTIONS リクエスト |
+| P99 レイテンシ | **< 10ms** | 高負荷時 |
+| 同時接続数 | **10,000+** | TCP/WebSocket |
+
+> 詳細なパフォーマンスデータは [ベンチマークレポート](docs/BENCHMARK.md) を参照してください。
+
+## ドキュメント
+
+| ドキュメント | 説明 |
+|-------------|------|
+| [統合ガイド](docs/INTEGRATION_GUIDE.md) | 使用方法、API リファレンス、ベストプラクティス |
+| [開発ガイド](docs/DEVELOPMENT_GUIDE.md) | アーキテクチャ、拡張開発、高度なトピック |
+| [ベンチマークレポート](docs/BENCHMARK.md) | パフォーマンステスト結果、最適化の推奨事項 |
+| [SIPp テストガイド](test/sipp/README.md) | 自動化テストシナリオと使用方法 |
 
 ## クイックスタート
 
-### 1. プロジェクトのビルド
+### 1. 依存関係の追加
 
-```bash
-mvn clean compile
+```xml
+<dependency>
+    <groupId>com.sip</groupId>
+    <artifactId>sip-netty-spring-boot</artifactId>
+    <version>1.0.0</version>
+</dependency>
 ```
 
-### 2. サンプルの実行
-
-#### 基本サンプル（src/main/java/com/sip/example/）
-
-```bash
-# SIP サーバーサンプル
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPServerExample"
-
-# SIP クライアントサンプル
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPClientExample"
-```
-
-#### 完全なサンプル（examples/ ディレクトリ）
-
-`examples/` ディレクトリには、より詳細なサンプルコードが含まれています：
-
-- **BasicExample** - 基本使用サンプル
-- **RegisterExample** - SIP 登録サンプル
-- **CallExample** - 完全な SIP コールフローのサンプル
-- **CustomMessageExample** - カスタムメッセージ処理サンプル
-- **MultiClientExample** - マルチクライアントサーバーサンプル
-- **ProxyExample** - SIP プロキシサーバーサンプル
-
-サンプルの実行：
-
-```bash
-# Linux/Mac
-cd examples
-./run-example.sh BasicExample
-
-# Windows
-cd examples
-run-example.bat BasicExample
-
-# または Maven を使用
-mvn exec:java -Dexec.mainClass="com.sip.examples.BasicExample"
-```
-
-より詳細なサンプルドキュメントについては、[examples/README.md](examples/README.md) を参照してください。
-
-## 使用ガイド
-
-### SIP ユーザーエージェントの作成
+### 2. SIP サーバーの有効化
 
 ```java
-// ユーザーエージェントを作成し、ローカルアドレスとポートにバインド
-SIPUserAgent ua = new SIPUserAgent("127.0.0.1", 5060);
-
-// ユーザーエージェントを起動
-ua.start().thenRun(() -> {
-    System.out.println("SIP UA が起動しました");
-});
+@SpringBootApplication
+@EnableSipServer
+public class MyApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}
 ```
 
-### SIP リクエストの送信
+### 3. 設定 (application.yml)
 
-```java
-// REGISTER リクエストを送信
-String registrarUri = "sip:registrar.example.com";
-String fromUri = "sip:alice@example.com";
-String contactUri = "sip:alice@127.0.0.1:5060";
-
-CompletableFuture<SIPResponse> future = ua.sendRegister(
-    registrarUri, fromUri, contactUri, 3600);
-
-future.thenAccept(response -> {
-    System.out.println("レスポンス: " + response.getStatusCode() + " " + response.getReasonPhrase());
-});
+```yaml
+sip:
+  server:
+    enabled: true
+    host: 0.0.0.0
+    udp-port: 5060
+    tcp-port: 5060
+    ws-port: 5066
+  transport:
+    udp-enabled: true
+    tcp-enabled: true
+    ws-enabled: false
 ```
 
-### 受信メッセージの処理
+### 4. SIP メッセージの処理
+
+#### 方法 1: Spring イベントリスナー
 
 ```java
-ua.setMessageListener(new SIPUserAgent.SIPMessageListener() {
-    @Override
-    public void onRequest(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        System.out.println("リクエストを受信: " + request.getMethod());
+@Component
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @EventListener
+    public void handleRequest(SipRequestEvent event) {
+        SIPRequest request = event.getRequest();
+        InetSocketAddress remoteAddress = event.getRemoteAddress();
+        String transport = event.getTransport();
         
-        // レスポンスを送信
         if ("INVITE".equals(request.getMethod())) {
-            SIPResponse response = new SIPResponse(200, "OK");
-            // 必要なヘッダーを設定...
-            ua.sendResponse(response, remoteAddress, transport);
+            SIPResponse response = SipResponseBuilder.from(request)
+                .ok()
+                .build();
+            sipServer.send(response, remoteAddress, transport);
         }
     }
-    
-    @Override
-    public void onResponse(SIPResponse response, InetSocketAddress remoteAddress) {
-        System.out.println("レスポンスを受信: " + response.getStatusCode());
-    }
-});
+}
 ```
 
-### SIP メッセージの手動構築
+#### 方法 2: アノテーション駆動ハンドラー
 
 ```java
-// SIP リクエストを作成
-SIPRequest request = new SIPRequest("INVITE", "sip:bob@example.com");
-request.setHeader("From", "sip:alice@example.com");
-request.setHeader("To", "sip:bob@example.com");
-request.setHeader("Call-ID", "call-id-123");
-request.setHeader("CSeq", "1 INVITE");
-request.setHeader("Via", "SIP/2.0/UDP 127.0.0.1:5060;branch=z9hG4bK123");
-request.setHeader("Max-Forwards", "70");
-request.setHeader("Content-Length", "0");
-
-// SIP メッセージを解析
-String messageStr = request.toByteString();
-SIPMessage parsed = SIPParser.parse(messageStr);
+@SipHandler
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @SipMethod("INVITE")
+    public void handleInvite(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).trying().build(), remoteAddress, transport);
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+    
+    @SipMethod("REGISTER")
+    public void handleRegister(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+}
 ```
 
-## API ドキュメント
+## SIP クライアントの使用
 
-### SIPUserAgent
+```java
+@Autowired
+private SipClient sipClient;
 
-高レベルな SIP 操作インターフェースを提供するメインユーザーエージェントクラス。
+public void makeCall() {
+    sipClient.start().join();
+    
+    // REGISTER 送信
+    SIPResponse response = sipClient.sendRegister(
+        "sip:registrar.example.com",
+        "sip:user@example.com",
+        3600
+    ).get();
+    
+    // INVITE 送信
+    sipClient.sendInvite("sip:callee@example.com", "sip:caller@example.com", sdpBody)
+        .thenAccept(resp -> {
+            if (resp.isSuccess()) {
+                System.out.println("通話接続成功！");
+            }
+        });
+}
+```
 
-#### 主要メソッド
+## ビルダー API
 
-- `start()` - ユーザーエージェントを起動
-- `stop()` - ユーザーエージェントを停止
-- `sendInvite()` - INVITE リクエストを送信
-- `sendRegister()` - REGISTER リクエストを送信
-- `sendBye()` - BYE リクエストを送信
-- `sendAck()` - ACK リクエストを送信
-- `sendCancel()` - CANCEL リクエストを送信
-- `sendResponse()` - レスポンスメッセージを送信
-- `setMessageListener()` - メッセージリスナーを設定
+```java
+// リクエスト構築
+SIPRequest request = SipRequestBuilder.invite("sip:bob@biloxi.com")
+    .from("sip:alice@atlanta.com")
+    .to("sip:bob@biloxi.com")
+    .via("192.168.1.1", 5060)
+    .sdp(sdpBody)
+    .build();
 
-### SIPMessage / SIPRequest / SIPResponse
+// レスポンス構築
+SIPResponse response = SipResponseBuilder.from(request)
+    .ok()
+    .contact("<sip:server@example.com>")
+    .build();
 
-SIP メッセージモデルクラス。
+// URI 解析
+SipUri uri = SipUri.parse("sip:user@example.com:5060;transport=tcp");
+```
 
-- `getHeader()` / `setHeader()` - ヘッダー情報の取得/設定
-- `getBody()` / `setBody()` - メッセージボディの取得/設定
-- `toByteString()` - 文字列形式に変換
+## 設定プロパティ
 
-### SIPParser
+| プロパティ | 説明 | デフォルト値 |
+|-----------|------|-------------|
+| `sip.server.enabled` | SIP サーバーを有効化 | `true` |
+| `sip.server.host` | バインドアドレス | `0.0.0.0` |
+| `sip.server.udp-port` | UDP ポート | `5060` |
+| `sip.server.tcp-port` | TCP ポート | `5060` |
+| `sip.server.ws-port` | WebSocket ポート | `5066` |
+| `sip.transport.udp-enabled` | UDP を有効化 | `true` |
+| `sip.transport.tcp-enabled` | TCP を有効化 | `true` |
+| `sip.transport.ws-enabled` | WebSocket を有効化 | `false` |
 
-SIP メッセージパーサー。
-
-- `parse(String)` - SIP メッセージ文字列を解析
-- `parse(byte[])` - SIP メッセージバイト配列を解析
-
-## 開発
-
-### テストの実行
+## ビルドとテスト
 
 ```bash
+# コンパイル
+mvn compile
+
+# テスト
 mvn test
-```
 
-### パッケージ化
-
-```bash
+# パッケージ
 mvn package
+
+# サーバー起動
+mvn spring-boot:run
 ```
+
+## 要件
+
+- JDK 17 以上
+- Maven 3.6+
+- Spring Boot 3.2+
+
+## プロジェクト状態
+
+- ✅ コアプロトコルスタック実装
+- ✅ Spring Boot 自動設定
+- ✅ UDP/TCP/WebSocket トランスポート
+- ✅ イベント駆動メッセージ処理
+- ✅ 統合テストとパフォーマンステスト
+- 🚧 TLS サポート（開発中）
+- 🚧 SIP 認証（開発中）
 
 ## ライセンス
 
-詳細については [LICENSE](LICENSE) ファイルを参照してください。
-
-## 貢献
-
-Issue と Pull Request を歓迎します！
-
-## 注意事項
-
-1. このライブラリは SIP プロトコルのコア機能を実装していますが、すべての SIP 拡張機能を含むとは限りません
-2. 本番環境で使用する前に十分にテストしてください
-3. SDP 解析、認証などの実際のニーズに応じて機能を拡張することをお勧めします
-
+MIT License

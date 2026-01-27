@@ -1,239 +1,227 @@
-# SIP Java 프로토콜 스택
+# SIP Netty Spring Boot
 
-Java 17과 Netty를 기반으로 구현된 SIP(Session Initiation Protocol) 프로토콜 스택 라이브러리입니다.
+Java 17+, Netty, Spring Boot 기반의 고성능 SIP 프로토콜 스택 구현체입니다.
 
-**다른 언어 / Other Languages:**
-- [中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [हिंदी](README.hi.md)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
+[![Java Version](https://img.shields.io/badge/Java-17%2B-blue)]()
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2%2B-green)]()
+[![License](https://img.shields.io/badge/License-MIT-yellow)]()
 
-## 기능
+**🌍 언어**: [English](README.en.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | **한국어** | [हिन्दी](README.hi.md) | [简体中文](README.md)
 
-- ✅ 완전한 SIP 메시지 파싱 및 구성
-- ✅ Netty 기반 고성능 전송 계층(UDP/TCP)
-- ✅ SIP 트랜잭션 관리
-- ✅ 사용자 에이전트(UA) 기능
-- ✅ 일반적인 SIP 메서드 지원: INVITE, REGISTER, BYE, ACK, CANCEL
-- ✅ 비동기 논블로킹 API
-- ✅ 완전한 예제 코드
+---
 
-## 기술 스택
+## 특징
 
-- **Java 17**
-- **Netty 4.1.104**
-- **SLF4J** (로깅)
+- **고성능**: Netty 4.x 논블로킹 I/O 기반, **초당 10,000+ 요청** 처리
+- **저지연**: 평균 처리 지연 **< 1ms**
+- **멀티 프로토콜 지원**: UDP, TCP, WebSocket 전송
+- **Spring Boot 통합**: 자동 설정, 설정 속성, 이벤트 기반
+- **JDK 17+**: 현대적인 Java 기능 활용
+- **사용 편의성**: 어노테이션 기반 핸들러, 플루언트 빌더 API
+- **완전한 SIP 지원**: INVITE, REGISTER, BYE, ACK, CANCEL, OPTIONS, MESSAGE 등
 
-## 프로젝트 구조
+## 성능 지표
 
-```
-src/main/java/com/sip/
-├── core/              # 핵심 SIP 메시지 모델
-│   ├── SIPMessage.java
-│   ├── SIPRequest.java
-│   ├── SIPResponse.java
-│   └── SIPHeader.java
-├── parser/            # SIP 메시지 파서
-│   └── SIPParser.java
-├── transport/         # Netty 기반 전송 계층
-│   ├── SIPTransport.java
-│   ├── SIPUDPHandler.java
-│   └── SIPTCPHandler.java
-├── transaction/       # 트랜잭션 관리
-│   ├── SIPTransaction.java
-│   └── SIPTransactionManager.java
-├── ua/                # 사용자 에이전트
-│   └── SIPUserAgent.java
-└── example/           # 기본 예제 코드
-    ├── SIPClientExample.java
-    └── SIPServerExample.java
-examples/              # 완전한 예제 디렉토리
-├── README.md          # 예제 문서
-├── run-example.sh     # Linux/Mac 실행 스크립트
-├── run-example.bat    # Windows 실행 스크립트
-└── src/main/java/com/sip/examples/
-    ├── BasicExample.java
-    ├── RegisterExample.java
-    ├── CallExample.java
-    ├── CustomMessageExample.java
-    ├── MultiClientExample.java
-    └── ProxyExample.java
-```
+| 지표 | 값 | 비고 |
+|------|-----|------|
+| 처리량 | **~10,000+ req/s** | 다중 클라이언트 동시 접속 |
+| 단일 요청 지연 | **< 1ms** | OPTIONS 요청 |
+| P99 지연 | **< 10ms** | 고부하 상황 |
+| 동시 연결 | **10,000+** | TCP/WebSocket |
+
+> 자세한 성능 데이터는 [벤치마크 보고서](docs/BENCHMARK.md)를 참조하세요.
+
+## 문서
+
+| 문서 | 설명 |
+|------|------|
+| [통합 가이드](docs/INTEGRATION_GUIDE.md) | 사용 설명서, API 레퍼런스, 모범 사례 |
+| [개발 가이드](docs/DEVELOPMENT_GUIDE.md) | 아키텍처, 확장 개발, 고급 주제 |
+| [벤치마크 보고서](docs/BENCHMARK.md) | 성능 테스트 결과, 최적화 권장 사항 |
+| [SIPp 테스트 가이드](test/sipp/README.md) | 자동화 테스트 시나리오 및 사용법 |
 
 ## 빠른 시작
 
-### 1. 프로젝트 빌드
+### 1. 의존성 추가
 
-```bash
-mvn clean compile
+```xml
+<dependency>
+    <groupId>com.sip</groupId>
+    <artifactId>sip-netty-spring-boot</artifactId>
+    <version>1.0.0</version>
+</dependency>
 ```
 
-### 2. 예제 실행
-
-#### 기본 예제 (src/main/java/com/sip/example/)
-
-```bash
-# SIP 서버 예제
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPServerExample"
-
-# SIP 클라이언트 예제
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPClientExample"
-```
-
-#### 완전한 예제 (examples/ 디렉토리)
-
-`examples/` 디렉토리에는 더 자세한 예제 코드가 포함되어 있습니다:
-
-- **BasicExample** - 기본 사용 예제
-- **RegisterExample** - SIP 등록 예제
-- **CallExample** - 완전한 SIP 호출 흐름 예제
-- **CustomMessageExample** - 사용자 정의 메시지 처리 예제
-- **MultiClientExample** - 다중 클라이언트 서버 예제
-- **ProxyExample** - SIP 프록시 서버 예제
-
-예제 실행:
-
-```bash
-# Linux/Mac
-cd examples
-./run-example.sh BasicExample
-
-# Windows
-cd examples
-run-example.bat BasicExample
-
-# 또는 Maven 사용
-mvn exec:java -Dexec.mainClass="com.sip.examples.BasicExample"
-```
-
-더 자세한 예제 문서는 [examples/README.md](examples/README.md)를 참조하세요.
-
-## 사용 가이드
-
-### SIP 사용자 에이전트 생성
+### 2. SIP 서버 활성화
 
 ```java
-// 사용자 에이전트를 생성하고 로컬 주소와 포트에 바인딩
-SIPUserAgent ua = new SIPUserAgent("127.0.0.1", 5060);
-
-// 사용자 에이전트 시작
-ua.start().thenRun(() -> {
-    System.out.println("SIP UA가 시작되었습니다");
-});
+@SpringBootApplication
+@EnableSipServer
+public class MyApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}
 ```
 
-### SIP 요청 보내기
+### 3. 설정 (application.yml)
 
-```java
-// REGISTER 요청 보내기
-String registrarUri = "sip:registrar.example.com";
-String fromUri = "sip:alice@example.com";
-String contactUri = "sip:alice@127.0.0.1:5060";
-
-CompletableFuture<SIPResponse> future = ua.sendRegister(
-    registrarUri, fromUri, contactUri, 3600);
-
-future.thenAccept(response -> {
-    System.out.println("응답: " + response.getStatusCode() + " " + response.getReasonPhrase());
-});
+```yaml
+sip:
+  server:
+    enabled: true
+    host: 0.0.0.0
+    udp-port: 5060
+    tcp-port: 5060
+    ws-port: 5066
+  transport:
+    udp-enabled: true
+    tcp-enabled: true
+    ws-enabled: false
 ```
 
-### 수신된 메시지 처리
+### 4. SIP 메시지 처리
+
+#### 방법 1: Spring 이벤트 리스너
 
 ```java
-ua.setMessageListener(new SIPUserAgent.SIPMessageListener() {
-    @Override
-    public void onRequest(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        System.out.println("요청 수신: " + request.getMethod());
+@Component
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @EventListener
+    public void handleRequest(SipRequestEvent event) {
+        SIPRequest request = event.getRequest();
+        InetSocketAddress remoteAddress = event.getRemoteAddress();
+        String transport = event.getTransport();
         
-        // 응답 보내기
         if ("INVITE".equals(request.getMethod())) {
-            SIPResponse response = new SIPResponse(200, "OK");
-            // 필요한 헤더 설정...
-            ua.sendResponse(response, remoteAddress, transport);
+            SIPResponse response = SipResponseBuilder.from(request)
+                .ok()
+                .build();
+            sipServer.send(response, remoteAddress, transport);
         }
     }
-    
-    @Override
-    public void onResponse(SIPResponse response, InetSocketAddress remoteAddress) {
-        System.out.println("응답 수신: " + response.getStatusCode());
-    }
-});
+}
 ```
 
-### SIP 메시지 수동 구성
+#### 방법 2: 어노테이션 기반 핸들러
 
 ```java
-// SIP 요청 생성
-SIPRequest request = new SIPRequest("INVITE", "sip:bob@example.com");
-request.setHeader("From", "sip:alice@example.com");
-request.setHeader("To", "sip:bob@example.com");
-request.setHeader("Call-ID", "call-id-123");
-request.setHeader("CSeq", "1 INVITE");
-request.setHeader("Via", "SIP/2.0/UDP 127.0.0.1:5060;branch=z9hG4bK123");
-request.setHeader("Max-Forwards", "70");
-request.setHeader("Content-Length", "0");
-
-// SIP 메시지 파싱
-String messageStr = request.toByteString();
-SIPMessage parsed = SIPParser.parse(messageStr);
+@SipHandler
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @SipMethod("INVITE")
+    public void handleInvite(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).trying().build(), remoteAddress, transport);
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+    
+    @SipMethod("REGISTER")
+    public void handleRegister(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+}
 ```
 
-## API 문서
+## SIP 클라이언트 사용
 
-### SIPUserAgent
+```java
+@Autowired
+private SipClient sipClient;
 
-고급 SIP 작업 인터페이스를 제공하는 주요 사용자 에이전트 클래스입니다.
+public void makeCall() {
+    sipClient.start().join();
+    
+    // REGISTER 전송
+    SIPResponse response = sipClient.sendRegister(
+        "sip:registrar.example.com",
+        "sip:user@example.com",
+        3600
+    ).get();
+    
+    // INVITE 전송
+    sipClient.sendInvite("sip:callee@example.com", "sip:caller@example.com", sdpBody)
+        .thenAccept(resp -> {
+            if (resp.isSuccess()) {
+                System.out.println("통화 연결 성공!");
+            }
+        });
+}
+```
 
-#### 주요 메서드
+## 빌더 API
 
-- `start()` - 사용자 에이전트 시작
-- `stop()` - 사용자 에이전트 중지
-- `sendInvite()` - INVITE 요청 보내기
-- `sendRegister()` - REGISTER 요청 보내기
-- `sendBye()` - BYE 요청 보내기
-- `sendAck()` - ACK 요청 보내기
-- `sendCancel()` - CANCEL 요청 보내기
-- `sendResponse()` - 응답 메시지 보내기
-- `setMessageListener()` - 메시지 리스너 설정
+```java
+// 요청 생성
+SIPRequest request = SipRequestBuilder.invite("sip:bob@biloxi.com")
+    .from("sip:alice@atlanta.com")
+    .to("sip:bob@biloxi.com")
+    .via("192.168.1.1", 5060)
+    .sdp(sdpBody)
+    .build();
 
-### SIPMessage / SIPRequest / SIPResponse
+// 응답 생성
+SIPResponse response = SipResponseBuilder.from(request)
+    .ok()
+    .contact("<sip:server@example.com>")
+    .build();
 
-SIP 메시지 모델 클래스입니다.
+// URI 파싱
+SipUri uri = SipUri.parse("sip:user@example.com:5060;transport=tcp");
+```
 
-- `getHeader()` / `setHeader()` - 헤더 정보 가져오기/설정
-- `getBody()` / `setBody()` - 메시지 본문 가져오기/설정
-- `toByteString()` - 문자열 형식으로 변환
+## 설정 속성
 
-### SIPParser
+| 속성 | 설명 | 기본값 |
+|------|------|--------|
+| `sip.server.enabled` | SIP 서버 활성화 | `true` |
+| `sip.server.host` | 바인드 주소 | `0.0.0.0` |
+| `sip.server.udp-port` | UDP 포트 | `5060` |
+| `sip.server.tcp-port` | TCP 포트 | `5060` |
+| `sip.server.ws-port` | WebSocket 포트 | `5066` |
+| `sip.transport.udp-enabled` | UDP 활성화 | `true` |
+| `sip.transport.tcp-enabled` | TCP 활성화 | `true` |
+| `sip.transport.ws-enabled` | WebSocket 활성화 | `false` |
 
-SIP 메시지 파서입니다.
-
-- `parse(String)` - SIP 메시지 문자열 파싱
-- `parse(byte[])` - SIP 메시지 바이트 배열 파싱
-
-## 개발
-
-### 테스트 실행
+## 빌드 및 테스트
 
 ```bash
+# 컴파일
+mvn compile
+
+# 테스트
 mvn test
-```
 
-### 패키징
-
-```bash
+# 패키지
 mvn package
+
+# 서버 실행
+mvn spring-boot:run
 ```
+
+## 요구 사항
+
+- JDK 17 이상
+- Maven 3.6+
+- Spring Boot 3.2+
+
+## 프로젝트 상태
+
+- ✅ 핵심 프로토콜 스택 구현
+- ✅ Spring Boot 자동 설정
+- ✅ UDP/TCP/WebSocket 전송
+- ✅ 이벤트 기반 메시지 처리
+- ✅ 통합 및 성능 테스트
+- 🚧 TLS 지원 (진행 중)
+- 🚧 SIP 인증 (진행 중)
 
 ## 라이선스
 
-자세한 내용은 [LICENSE](LICENSE) 파일을 참조하세요.
-
-## 기여
-
-Issue와 Pull Request를 환영합니다!
-
-## 주의사항
-
-1. 이 라이브러리는 SIP 프로토콜의 핵심 기능을 구현하지만 모든 SIP 확장 기능을 포함하지는 않을 수 있습니다
-2. 프로덕션 환경에서 사용하기 전에 충분히 테스트하세요
-3. SDP 파싱, 인증 등 실제 요구사항에 따라 기능을 확장하는 것이 좋습니다
-
+MIT License

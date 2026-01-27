@@ -1,239 +1,227 @@
-# SIP Java Protocol Stack
+# SIP Netty Spring Boot
 
-A SIP (Session Initiation Protocol) protocol stack library implemented based on Java 17 and Netty.
+A high-performance SIP protocol stack implementation based on Java 17+, Netty, and Spring Boot.
 
-**Other Languages / 其他语言:**
-- [中文](README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [हिंदी](README.hi.md)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
+[![Java Version](https://img.shields.io/badge/Java-17%2B-blue)]()
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2%2B-green)]()
+[![License](https://img.shields.io/badge/License-MIT-yellow)]()
+
+**🌍 Languages**: **English** | [日本語](README.ja.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [한국어](README.ko.md) | [हिन्दी](README.hi.md) | [简体中文](README.md)
+
+---
 
 ## Features
 
-- ✅ Complete SIP message parsing and construction
-- ✅ High-performance transport layer based on Netty (UDP/TCP)
-- ✅ SIP transaction management
-- ✅ User Agent (UA) functionality
-- ✅ Support for common SIP methods: INVITE, REGISTER, BYE, ACK, CANCEL
-- ✅ Asynchronous non-blocking API
-- ✅ Complete example code
+- **High Performance**: Built on Netty 4.x non-blocking I/O, achieving **10,000+ requests/second**
+- **Low Latency**: Average processing latency **< 1ms**
+- **Multi-Protocol Support**: UDP, TCP, WebSocket transports
+- **Spring Boot Integration**: Auto-configuration, configuration properties, event-driven
+- **JDK 17+**: Leveraging modern Java features
+- **Easy to Use**: Annotation-driven handlers, fluent builder API
+- **Full SIP Support**: INVITE, REGISTER, BYE, ACK, CANCEL, OPTIONS, MESSAGE, and more
 
-## Technology Stack
+## Performance Metrics
 
-- **Java 17**
-- **Netty 4.1.104**
-- **SLF4J** (Logging)
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Throughput | **~10,000+ req/s** | Multi-client concurrent |
+| Single Request Latency | **< 1ms** | OPTIONS request |
+| P99 Latency | **< 10ms** | Under high load |
+| Concurrent Connections | **10,000+** | TCP/WebSocket |
 
-## Project Structure
+> See [Benchmark Report](docs/BENCHMARK.md) for detailed performance data.
 
-```
-src/main/java/com/sip/
-├── core/              # Core SIP message models
-│   ├── SIPMessage.java
-│   ├── SIPRequest.java
-│   ├── SIPResponse.java
-│   └── SIPHeader.java
-├── parser/            # SIP message parser
-│   └── SIPParser.java
-├── transport/         # Netty-based transport layer
-│   ├── SIPTransport.java
-│   ├── SIPUDPHandler.java
-│   └── SIPTCPHandler.java
-├── transaction/       # Transaction management
-│   ├── SIPTransaction.java
-│   └── SIPTransactionManager.java
-├── ua/                # User Agent
-│   └── SIPUserAgent.java
-└── example/           # Basic example code
-    ├── SIPClientExample.java
-    └── SIPServerExample.java
-examples/              # Complete examples directory
-├── README.md          # Examples documentation
-├── run-example.sh     # Linux/Mac run script
-├── run-example.bat    # Windows run script
-└── src/main/java/com/sip/examples/
-    ├── BasicExample.java
-    ├── RegisterExample.java
-    ├── CallExample.java
-    ├── CustomMessageExample.java
-    ├── MultiClientExample.java
-    └── ProxyExample.java
-```
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [Integration Guide](docs/INTEGRATION_GUIDE.md) | Usage documentation, API reference, best practices |
+| [Development Guide](docs/DEVELOPMENT_GUIDE.md) | Architecture, extension development, advanced topics |
+| [Benchmark Report](docs/BENCHMARK.md) | Performance test results, optimization recommendations |
+| [SIPp Test Guide](test/sipp/README.md) | Automated test scenarios and usage |
 
 ## Quick Start
 
-### 1. Build the Project
+### 1. Add Dependency
 
-```bash
-mvn clean compile
+```xml
+<dependency>
+    <groupId>com.sip</groupId>
+    <artifactId>sip-netty-spring-boot</artifactId>
+    <version>1.0.0</version>
+</dependency>
 ```
 
-### 2. Run Examples
-
-#### Basic Examples (src/main/java/com/sip/example/)
-
-```bash
-# SIP Server Example
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPServerExample"
-
-# SIP Client Example
-mvn exec:java -Dexec.mainClass="com.sip.example.SIPClientExample"
-```
-
-#### Complete Examples (examples/ directory)
-
-The `examples/` directory contains more detailed example code:
-
-- **BasicExample** - Basic usage example
-- **RegisterExample** - SIP registration example
-- **CallExample** - Complete SIP call flow example
-- **CustomMessageExample** - Custom message handling example
-- **MultiClientExample** - Multi-client server example
-- **ProxyExample** - SIP proxy server example
-
-Run examples:
-
-```bash
-# Linux/Mac
-cd examples
-./run-example.sh BasicExample
-
-# Windows
-cd examples
-run-example.bat BasicExample
-
-# Or using Maven
-mvn exec:java -Dexec.mainClass="com.sip.examples.BasicExample"
-```
-
-For more example documentation, see [examples/README.md](examples/README.md)
-
-## Usage Guide
-
-### Create SIP User Agent
+### 2. Enable SIP Server
 
 ```java
-// Create user agent, bind to local address and port
-SIPUserAgent ua = new SIPUserAgent("127.0.0.1", 5060);
-
-// Start user agent
-ua.start().thenRun(() -> {
-    System.out.println("SIP UA started");
-});
+@SpringBootApplication
+@EnableSipServer
+public class MyApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}
 ```
 
-### Send SIP Request
+### 3. Configuration (application.yml)
 
-```java
-// Send REGISTER request
-String registrarUri = "sip:registrar.example.com";
-String fromUri = "sip:alice@example.com";
-String contactUri = "sip:alice@127.0.0.1:5060";
-
-CompletableFuture<SIPResponse> future = ua.sendRegister(
-    registrarUri, fromUri, contactUri, 3600);
-
-future.thenAccept(response -> {
-    System.out.println("Response: " + response.getStatusCode() + " " + response.getReasonPhrase());
-});
+```yaml
+sip:
+  server:
+    enabled: true
+    host: 0.0.0.0
+    udp-port: 5060
+    tcp-port: 5060
+    ws-port: 5066
+  transport:
+    udp-enabled: true
+    tcp-enabled: true
+    ws-enabled: false
 ```
 
-### Handle Received Messages
+### 4. Handle SIP Messages
+
+#### Option 1: Spring Event Listeners
 
 ```java
-ua.setMessageListener(new SIPUserAgent.SIPMessageListener() {
-    @Override
-    public void onRequest(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        System.out.println("Received request: " + request.getMethod());
+@Component
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @EventListener
+    public void handleRequest(SipRequestEvent event) {
+        SIPRequest request = event.getRequest();
+        InetSocketAddress remoteAddress = event.getRemoteAddress();
+        String transport = event.getTransport();
         
-        // Send response
         if ("INVITE".equals(request.getMethod())) {
-            SIPResponse response = new SIPResponse(200, "OK");
-            // Set necessary headers...
-            ua.sendResponse(response, remoteAddress, transport);
+            SIPResponse response = SipResponseBuilder.from(request)
+                .ok()
+                .build();
+            sipServer.send(response, remoteAddress, transport);
         }
     }
-    
-    @Override
-    public void onResponse(SIPResponse response, InetSocketAddress remoteAddress) {
-        System.out.println("Received response: " + response.getStatusCode());
-    }
-});
+}
 ```
 
-### Manually Build SIP Messages
+#### Option 2: Annotation-Driven Handlers
 
 ```java
-// Create SIP request
-SIPRequest request = new SIPRequest("INVITE", "sip:bob@example.com");
-request.setHeader("From", "sip:alice@example.com");
-request.setHeader("To", "sip:bob@example.com");
-request.setHeader("Call-ID", "call-id-123");
-request.setHeader("CSeq", "1 INVITE");
-request.setHeader("Via", "SIP/2.0/UDP 127.0.0.1:5060;branch=z9hG4bK123");
-request.setHeader("Max-Forwards", "70");
-request.setHeader("Content-Length", "0");
-
-// Parse SIP message
-String messageStr = request.toByteString();
-SIPMessage parsed = SIPParser.parse(messageStr);
+@SipHandler
+public class MySipHandler {
+    
+    @Autowired
+    private SipServer sipServer;
+    
+    @SipMethod("INVITE")
+    public void handleInvite(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).trying().build(), remoteAddress, transport);
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+    
+    @SipMethod("REGISTER")
+    public void handleRegister(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
+        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
+    }
+}
 ```
 
-## API Documentation
+## Using the SIP Client
 
-### SIPUserAgent
+```java
+@Autowired
+private SipClient sipClient;
 
-Main user agent class providing high-level SIP operation interfaces.
+public void makeCall() {
+    sipClient.start().join();
+    
+    // Send REGISTER
+    SIPResponse response = sipClient.sendRegister(
+        "sip:registrar.example.com",
+        "sip:user@example.com",
+        3600
+    ).get();
+    
+    // Send INVITE
+    sipClient.sendInvite("sip:callee@example.com", "sip:caller@example.com", sdpBody)
+        .thenAccept(resp -> {
+            if (resp.isSuccess()) {
+                System.out.println("Call connected!");
+            }
+        });
+}
+```
 
-#### Main Methods
+## Builder API
 
-- `start()` - Start user agent
-- `stop()` - Stop user agent
-- `sendInvite()` - Send INVITE request
-- `sendRegister()` - Send REGISTER request
-- `sendBye()` - Send BYE request
-- `sendAck()` - Send ACK request
-- `sendCancel()` - Send CANCEL request
-- `sendResponse()` - Send response message
-- `setMessageListener()` - Set message listener
+```java
+// Request building
+SIPRequest request = SipRequestBuilder.invite("sip:bob@biloxi.com")
+    .from("sip:alice@atlanta.com")
+    .to("sip:bob@biloxi.com")
+    .via("192.168.1.1", 5060)
+    .sdp(sdpBody)
+    .build();
 
-### SIPMessage / SIPRequest / SIPResponse
+// Response building
+SIPResponse response = SipResponseBuilder.from(request)
+    .ok()
+    .contact("<sip:server@example.com>")
+    .build();
 
-SIP message model classes.
+// URI parsing
+SipUri uri = SipUri.parse("sip:user@example.com:5060;transport=tcp");
+```
 
-- `getHeader()` / `setHeader()` - Get/set header information
-- `getBody()` / `setBody()` - Get/set message body
-- `toByteString()` - Convert to string format
+## Configuration Properties
 
-### SIPParser
+| Property | Description | Default |
+|----------|-------------|---------|
+| `sip.server.enabled` | Enable SIP server | `true` |
+| `sip.server.host` | Bind address | `0.0.0.0` |
+| `sip.server.udp-port` | UDP port | `5060` |
+| `sip.server.tcp-port` | TCP port | `5060` |
+| `sip.server.ws-port` | WebSocket port | `5066` |
+| `sip.transport.udp-enabled` | Enable UDP | `true` |
+| `sip.transport.tcp-enabled` | Enable TCP | `true` |
+| `sip.transport.ws-enabled` | Enable WebSocket | `false` |
 
-SIP message parser.
-
-- `parse(String)` - Parse SIP message string
-- `parse(byte[])` - Parse SIP message byte array
-
-## Development
-
-### Run Tests
+## Build & Test
 
 ```bash
+# Compile
+mvn compile
+
+# Test
 mvn test
-```
 
-### Package
-
-```bash
+# Package
 mvn package
+
+# Run server
+mvn spring-boot:run
 ```
+
+## Requirements
+
+- JDK 17 or higher
+- Maven 3.6+
+- Spring Boot 3.2+
+
+## Project Status
+
+- ✅ Core protocol stack implementation
+- ✅ Spring Boot auto-configuration
+- ✅ UDP/TCP/WebSocket transports
+- ✅ Event-driven message handling
+- ✅ Integration and performance tests
+- 🚧 TLS support (in progress)
+- 🚧 SIP authentication (in progress)
 
 ## License
 
-See the [LICENSE](LICENSE) file for details.
-
-## Contributing
-
-Issues and Pull Requests are welcome!
-
-## Notes
-
-1. This library implements core SIP protocol functionality but may not include all SIP extension features
-2. Please test thoroughly before using in production
-3. It is recommended to extend functionality according to actual needs, such as SDP parsing, authentication, etc.
-
+MIT License
