@@ -39,6 +39,7 @@
 | [使用与集成指南](docs/INTEGRATION_GUIDE.md) | 详细的使用文档、API 说明、最佳实践 |
 | [二次开发指南](docs/DEVELOPMENT_GUIDE.md) | 架构说明、扩展开发、高级主题 |
 | [性能基准测试](docs/BENCHMARK.md) | 性能测试结果、优化建议 |
+| [Maven 发布指南](docs/PUBLISHING.md) | GitHub Packages 发布配置 |
 | [SIPp 测试指南](test/sipp/README.md) | 自动化测试场景和使用方法 |
 
 ## 快速开始

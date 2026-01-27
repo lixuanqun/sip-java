@@ -12,6 +12,37 @@
 
     <name>SIP Netty Spring Boot</name>
     <description>A SIP protocol stack implementation based on Java 17+, Netty, and Spring Boot</description>
+    <url>https://github.com/lixuanqun/sip-java</url>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>lixuanqun</id>
+            <name>lixuanqun</name>
+            <url>https://github.com/lixuanqun</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/lixuanqun/sip-java.git</connection>
+        <developerConnection>scm:git:ssh://github.com:lixuanqun/sip-java.git</developerConnection>
+        <url>https://github.com/lixuanqun/sip-java</url>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub lixuanqun Apache Maven Packages</name>
+            <url>https://maven.pkg.github.com/lixuanqun/sip-java</url>
+        </repository>
+    </distributionManagement>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
