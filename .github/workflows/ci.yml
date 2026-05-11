@@ -1,51 +1,31 @@
-# 持续集成工作流
-# 在 push 和 pull request 时执行测试
-
 name: CI
 
 on:
   push:
-    branches: [ main, master, develop, 'feature/**', 'release/**' ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master, develop ]
 
 jobs:
   build:
+    name: Build & Test (JDK 21)
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        java-version: [17, 21]
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK ${{ matrix.java-version }}
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: ${{ matrix.java-version }}
-          distribution: 'temurin'
+          distribution: temurin
+          java-version: '21'
+          cache: maven
 
-      - name: Cache Maven packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
+      - name: Verify (compile + test + enforcer)
+        run: mvn -B -ntp verify
 
-      - name: Build with Maven
-        run: mvn -B clean compile --file pom.xml
-
-      - name: Run tests
-        run: mvn -B test --file pom.xml
-
-      - name: Package
-        run: mvn -B package -DskipTests --file pom.xml
-
-      - name: Upload artifact
+      - name: Upload Surefire reports
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: sip-netty-spring-boot-jdk${{ matrix.java-version }}
-          path: target/*.jar
-          retention-days: 7
+          name: surefire-reports
+          path: '**/target/surefire-reports/**'

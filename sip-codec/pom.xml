@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.sip</groupId>
+        <artifactId>sip-stack-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sip-codec</artifactId>
+    <name>SIP :: Codec</name>
+    <description>
+        SIP wire-format parser and encoder. Hand-written, allocation-conscious,
+        RFC 3261 §25 ABNF compliant. Lazy parsing where appropriate.
+        ZERO runtime dependencies beyond sip-message.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.sip</groupId>
+            <artifactId>sip-message</artifactId>
+        </dependency>
+    </dependencies>
+</project>
