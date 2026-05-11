@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.sip</groupId>
+        <artifactId>sip-stack-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sip-gb28181</artifactId>
+    <name>SIP :: GB28181 Application Layer</name>
+    <description>
+        GB/T 28181-2016 video surveillance application-layer messages
+        (MANSCDP XML over MESSAGE / NOTIFY) and supporting types.
+        Builds on sip-message + sip-codec; consumes sip-ua for register flow.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.sip</groupId>
+            <artifactId>sip-message</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sip</groupId>
+            <artifactId>sip-codec</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sip</groupId>
+            <artifactId>sip-ua</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs>
+                        <!-- The module name "com.sip.gb28181" reflects the
+                             national-standard identifier (GB/T 28181). JPMS
+                             warns about terminal digits, but that convention
+                             does not apply here. -->
+                        <arg>-Xlint:all,-serial,-processing,-module</arg>
+                        <arg>-Werror</arg>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
