@@ -50,6 +50,34 @@ public record SipUri(
         return secure ? "sips" : "sip";
     }
 
+    @Override
+    public String asWire() {
+        StringBuilder sb = new StringBuilder(64);
+        sb.append(scheme()).append(':');
+        user.ifPresent(u -> {
+            sb.append(u);
+            password.ifPresent(p -> sb.append(':').append(p));
+            sb.append('@');
+        });
+        sb.append(host);
+        if (port >= 0) {
+            sb.append(':').append(port);
+        }
+        for (var entry : params.entrySet()) {
+            sb.append(';').append(entry.getKey());
+            if (!entry.getValue().isEmpty()) {
+                sb.append('=').append(entry.getValue());
+            }
+        }
+        boolean first = true;
+        for (var entry : headers.entrySet()) {
+            sb.append(first ? '?' : '&');
+            first = false;
+            sb.append(entry.getKey()).append('=').append(entry.getValue());
+        }
+        return sb.toString();
+    }
+
     public boolean hasPort() {
         return port >= 0;
     }

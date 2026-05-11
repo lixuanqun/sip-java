@@ -20,4 +20,9 @@ public record OpaqueUri(String scheme, String schemeSpecificPart) implements Uri
         }
         scheme = scheme.toLowerCase(Locale.ROOT);
     }
+
+    @Override
+    public String asWire() {
+        return scheme + ":" + schemeSpecificPart;
+    }
 }
