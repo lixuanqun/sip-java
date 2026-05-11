@@ -7,7 +7,6 @@ import com.sip.message.SipResponse;
 import com.sip.message.SipVersion;
 import com.sip.message.header.HeaderName;
 import com.sip.message.header.Headers;
-import com.sip.message.uri.OpaqueUri;
 import com.sip.message.uri.Uri;
 
 import java.nio.ByteBuffer;
@@ -360,15 +359,14 @@ public final class SipParser {
         }
 
         private Uri parseUriBestEffort(String text, int offset) {
-            int colon = text.indexOf(':');
-            if (colon <= 0) {
+            try {
+                return SipUriParser.parse(text);
+            } catch (SipCodecException e) {
+                // Re-throw with the start-line offset for better diagnostics.
                 throw new SipCodecException(
-                        SipCodecException.Category.UNSUPPORTED_URI_SCHEME, offset,
-                        "Request-URI missing scheme");
+                        e.category(), offset,
+                        "Request-URI parse failed: " + e.getMessage(), e);
             }
-            String scheme = text.substring(0, colon);
-            String rest = text.substring(colon + 1);
-            return new OpaqueUri(scheme, rest);
         }
 
         /* -------- Scanning helpers -------- */
