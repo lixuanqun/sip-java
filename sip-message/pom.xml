@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.sip</groupId>
+        <artifactId>sip-stack-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sip-message</artifactId>
+    <name>SIP :: Message Model</name>
+    <description>
+        Immutable SIP message model: methods, URIs, headers, requests, responses.
+        ZERO runtime dependencies. Pure JDK 21 sealed types and records.
+    </description>
+
+    <!-- HARD RULE: do not add runtime dependencies to this module. -->
+</project>

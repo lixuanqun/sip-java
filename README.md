@@ -1,228 +1,83 @@
-# SIP Netty Spring Boot
+# SIP Stack
 
-基于 Java 17+、Netty 和 Spring Boot 的高性能 SIP 协议栈实现。
+> 一个现代化、模块化、基于 JDK 21 虚拟线程的 Java SIP 协议栈。
+> **纯库实现**：协议核心零运行时依赖，框架适配可选。
+> **第一阶段目标**：GB28181（B 场景）。**最终目标**：通用 SIP 协议栈（A 场景）。
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![Java Version](https://img.shields.io/badge/Java-17%2B-blue)]()
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2%2B-green)]()
-[![License](https://img.shields.io/badge/License-MIT-yellow)]()
-
-**🌍 语言 / Languages**: [English](README.en.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [한국어](README.ko.md) | [हिन्दी](README.hi.md) | **简体中文**
+⚠ 项目处于**重启初期**，当前仓库只有骨架。详见 [#1 路线图](#路线图)。
 
 ---
 
-## 特性
+## 设计原则
 
-- **高性能**: 基于 Netty 4.x 非阻塞 I/O 实现，吞吐量可达 **10,000+ 请求/秒**
-- **低延迟**: 平均处理延迟 **< 1ms**
-- **多协议支持**: UDP、TCP、WebSocket 传输
-- **Spring Boot 集成**: 自动配置、配置属性、事件驱动
-- **JDK 17+**: 使用现代 Java 特性
-- **易于使用**: 注解驱动的处理器、流式构建器 API
-- **完整的 SIP 支持**: 支持 INVITE、REGISTER、BYE、ACK、CANCEL、OPTIONS、MESSAGE 等方法
+1. **协议核心不感知框架与网络库**。`sip-message`、`sip-codec` 模块零运行时依赖。
+2. **分层强制隔离**。通过 Maven 多模块 + JPMS `module-info.java` 在编译期阻断脏依赖。
+3. **拥抱 JDK 21**。虚拟线程让事务/对话 FSM 用同步代码即可表达，无需回调/事件循环。
+4. **RFC 4475 驱动开发**。第一行测试代码就是 torture tests，逼出真正合规的解析器。
+5. **可插拔传输**。默认 `sip-transport-nio`，未来可加 `sip-transport-netty` 等不破坏 SPI。
 
-## 性能指标
+## 模块结构
 
-| 指标 | 数值 | 备注 |
-|------|------|------|
-| 吞吐量 | **~10,000+ req/s** | 多客户端并发 |
-| 单请求延迟 | **< 1ms** | OPTIONS 请求 |
-| P99 延迟 | **< 10ms** | 高负载条件 |
-| 并发连接 | **10,000+** | TCP/WebSocket |
-
-> 详细性能数据请查看 [性能基准测试报告](docs/BENCHMARK.md)
-
-## 文档
-
-| 文档 | 说明 |
-|------|------|
-| [使用与集成指南](docs/INTEGRATION_GUIDE.md) | 详细的使用文档、API 说明、最佳实践 |
-| [二次开发指南](docs/DEVELOPMENT_GUIDE.md) | 架构说明、扩展开发、高级主题 |
-| [性能基准测试](docs/BENCHMARK.md) | 性能测试结果、优化建议 |
-| [Maven 发布指南](docs/PUBLISHING.md) | GitHub Packages 发布配置 |
-| [SIPp 测试指南](test/sipp/README.md) | 自动化测试场景和使用方法 |
-
-## 快速开始
-
-### 1. 添加依赖
-
-```xml
-<dependency>
-    <groupId>com.sip</groupId>
-    <artifactId>sip-netty-spring-boot</artifactId>
-    <version>1.0.0</version>
-</dependency>
+```
+sip-stack-parent                    POM 父模块
+├── sip-message                     不可变消息模型（sealed + record）          [零依赖]
+├── sip-codec                       wire-format 解析/编码（手写，RFC 3261 §25） [零依赖+sip-message]
+├── sip-transport-api               传输 SPI 纯接口                              [+sip-message]
+├── sip-transport-nio               JDK 21 NIO + 虚拟线程默认实现                [+slf4j]
+├── sip-transaction                 事务层 FSM + 时间轮                          [+slf4j]
+├── sip-dialog                      对话层                                       [+slf4j]
+├── sip-ua                          高级 UA API                                  [+slf4j]
+└── sip-compliance-tests            RFC 4475 / RFC 5118 合规测试                [test-only]
 ```
 
-### 2. 启用 SIP 服务器
+## 关键决策
 
-```java
-@SpringBootApplication
-@EnableSipServer
-public class MyApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(MyApplication.class, args);
-    }
-}
-```
+| 维度        | 选择                                | 说明 |
+| ----------- | ----------------------------------- | ---- |
+| 项目定位    | B → A                                | 先做 GB28181 信令网关，最终做通用栈 |
+| JDK         | **21 LTS**                          | 虚拟线程、Pattern Matching、Records、Sealed |
+| 网络方案    | **JDK NIO + 虚拟线程**（不引入 Netty） | UDP 用 `DatagramChannel`，TCP/TLS 用 `Socket` + 虚拟线程<br/>详见 [ADR-0001](docs/adr/0001-transport-layer-selection.md) |
+| 协议核心依赖 | 仅 SLF4J（且仅在需要日志的模块）       | `sip-message` / `sip-codec` 连 SLF4J 都不引入 |
+| 框架适配    | 暂不做                              | 先打磨纯库；Spring Boot starter 是后续可选模块 |
+| 解析器       | 手写递归下降                         | 不使用 ANTLR / 正则 / parser combinator |
+| 消息模型    | 不可变 record + sealed              | 模式匹配即穷尽；后续可加更多 `permits` |
 
-### 3. 配置 (application.yml)
+> 所有重要架构决策记录在 [`docs/adr/`](docs/adr/) 目录下，遵循 ADR (Architecture Decision Record) 格式。
 
-```yaml
-sip:
-  server:
-    enabled: true
-    host: 0.0.0.0
-    udp-port: 5060
-    tcp-port: 5060
-    ws-port: 5066
-  transport:
-    udp-enabled: true
-    tcp-enabled: true
-    ws-enabled: false
-```
-
-### 4. 处理 SIP 消息
-
-#### 方式一：使用 Spring 事件监听
-
-```java
-@Component
-public class MySipHandler {
-    
-    @Autowired
-    private SipServer sipServer;
-    
-    @EventListener
-    public void handleRequest(SipRequestEvent event) {
-        SIPRequest request = event.getRequest();
-        InetSocketAddress remoteAddress = event.getRemoteAddress();
-        String transport = event.getTransport();
-        
-        if ("INVITE".equals(request.getMethod())) {
-            SIPResponse response = SipResponseBuilder.from(request)
-                .ok()
-                .build();
-            sipServer.send(response, remoteAddress, transport);
-        }
-    }
-}
-```
-
-#### 方式二：使用注解驱动的处理器
-
-```java
-@SipHandler
-public class MySipHandler {
-    
-    @Autowired
-    private SipServer sipServer;
-    
-    @SipMethod("INVITE")
-    public void handleInvite(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        sipServer.send(SipResponseBuilder.from(request).trying().build(), remoteAddress, transport);
-        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
-    }
-    
-    @SipMethod("REGISTER")
-    public void handleRegister(SIPRequest request, InetSocketAddress remoteAddress, String transport) {
-        sipServer.send(SipResponseBuilder.from(request).ok().build(), remoteAddress, transport);
-    }
-}
-```
-
-## 使用 SIP 客户端
-
-```java
-@Autowired
-private SipClient sipClient;
-
-public void makeCall() {
-    sipClient.start().join();
-    
-    // 发送 REGISTER
-    SIPResponse response = sipClient.sendRegister(
-        "sip:registrar.example.com",
-        "sip:user@example.com",
-        3600
-    ).get();
-    
-    // 发送 INVITE
-    sipClient.sendInvite("sip:callee@example.com", "sip:caller@example.com", sdpBody)
-        .thenAccept(resp -> {
-            if (resp.isSuccess()) {
-                System.out.println("呼叫成功！");
-            }
-        });
-}
-```
-
-## 构建器 API
-
-```java
-// 请求构建
-SIPRequest request = SipRequestBuilder.invite("sip:bob@biloxi.com")
-    .from("sip:alice@atlanta.com")
-    .to("sip:bob@biloxi.com")
-    .via("192.168.1.1", 5060)
-    .sdp(sdpBody)
-    .build();
-
-// 响应构建
-SIPResponse response = SipResponseBuilder.from(request)
-    .ok()
-    .contact("<sip:server@example.com>")
-    .build();
-
-// URI 解析
-SipUri uri = SipUri.parse("sip:user@example.com:5060;transport=tcp");
-```
-
-## 配置属性
-
-| 属性 | 描述 | 默认值 |
-|------|------|--------|
-| `sip.server.enabled` | 是否启用 SIP 服务器 | `true` |
-| `sip.server.host` | 绑定地址 | `0.0.0.0` |
-| `sip.server.udp-port` | UDP 端口 | `5060` |
-| `sip.server.tcp-port` | TCP 端口 | `5060` |
-| `sip.server.ws-port` | WebSocket 端口 | `5066` |
-| `sip.transport.udp-enabled` | 是否启用 UDP | `true` |
-| `sip.transport.tcp-enabled` | 是否启用 TCP | `true` |
-| `sip.transport.ws-enabled` | 是否启用 WebSocket | `false` |
-
-## 构建与测试
+## 构建
 
 ```bash
-# 编译
-mvn compile
-
-# 测试
-mvn test
-
-# 打包
-mvn package
-
-# 启动服务器
-mvn spring-boot:run
+mvn -B verify
 ```
 
-## 要求
+要求：**JDK 21+**、Maven 3.8+。
 
-- JDK 17 或更高版本
-- Maven 3.6+
-- Spring Boot 3.2+
+## 路线图
 
-## 项目状态
+- [x] **Phase 0**：决策定型、骨架搭建（当前 PR）
+- [ ] **Phase 1**：`sip-message` 补齐 typed headers（Via/From/To/CSeq/Contact/Route）
+- [ ] **Phase 2**：`sip-codec` 手写解析器，**RFC 4475 fixture 全部通过**
+- [ ] **Phase 3**：`sip-codec` 编码器，roundtrip 测试
+- [ ] **Phase 4**：`sip-transport-nio` UDP 完整实现 + 集成测试
+- [ ] **Phase 5**：`sip-transaction` 四个 FSM + 时间轮
+- [ ] **Phase 6**：`sip-dialog` + REGISTER + Digest 鉴权
+- [ ] **Phase 7**：GB28181 适配（catalog、ptz、报警等扩展消息体）
+- [ ] **Phase 8**：`sip-transport-nio` TCP/TLS
+- [ ] **Phase 9**：互操作测试（Kamailio / Asterisk via Testcontainers + SIPp）
 
-- ✅ 核心协议栈实现
-- ✅ Spring Boot 自动配置
-- ✅ UDP/TCP/WebSocket 传输
-- ✅ 事件驱动消息处理
-- ✅ 集成测试和性能测试
-- 🚧 TLS 支持 (进行中)
-- 🚧 SIP 认证 (进行中)
+## 参考规范
+
+- RFC 3261 SIP 核心
+- RFC 3263 服务器定位（DNS NAPTR/SRV）
+- RFC 3264 Offer/Answer 模型
+- RFC 3581 rport
+- RFC 4566 / 8866 SDP
+- RFC 4475 / 5118 Torture Tests
+- RFC 5626 NAT outbound
+- RFC 6665 SUBSCRIBE/NOTIFY
+- RFC 7616 Digest Auth
+- GB/T 28181-2016 安防监控国标
 
 ## 许可证
 
-MIT License
+MIT

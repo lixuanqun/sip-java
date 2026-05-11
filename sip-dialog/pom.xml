@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.sip</groupId>
+        <artifactId>sip-stack-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sip-dialog</artifactId>
+    <name>SIP :: Dialog Layer</name>
+    <description>
+        RFC 3261 §12 dialog handling: identification by (Call-ID, from-tag,
+        to-tag), route set computation, CSeq tracking, target refresh.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.sip</groupId>
+            <artifactId>sip-message</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sip</groupId>
+            <artifactId>sip-transaction</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>
