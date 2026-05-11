@@ -33,6 +33,7 @@
         <module>sip-dialog</module>
         <module>sip-ua</module>
         <module>sip-gb28181</module>
+        <module>sip-spring-boot-starter</module>
         <module>sip-compliance-tests</module>
     </modules>
 
@@ -46,6 +47,7 @@
         <assertj.version>3.26.3</assertj.version>
         <mockito.version>5.14.2</mockito.version>
         <jmh.version>1.37</jmh.version>
+        <spring-boot.version>3.4.0</spring-boot.version>
 
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
@@ -97,6 +99,15 @@
                 <groupId>com.sip</groupId>
                 <artifactId>sip-gb28181</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <!-- Spring Boot BOM — only consumed by the optional starter module -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- runtime: ONLY slf4j is allowed in protocol core -->
