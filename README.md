@@ -36,11 +36,13 @@ sip-stack-parent                    POM 父模块
 | ----------- | ----------------------------------- | ---- |
 | 项目定位    | B → A                                | 先做 GB28181 信令网关，最终做通用栈 |
 | JDK         | **21 LTS**                          | 虚拟线程、Pattern Matching、Records、Sealed |
-| 网络方案    | **JDK NIO + 虚拟线程**（不引入 Netty） | UDP 用 `DatagramChannel`，TCP/TLS 用 `Socket` + 虚拟线程 |
+| 网络方案    | **JDK NIO + 虚拟线程**（不引入 Netty） | UDP 用 `DatagramChannel`，TCP/TLS 用 `Socket` + 虚拟线程<br/>详见 [ADR-0001](docs/adr/0001-transport-layer-selection.md) |
 | 协议核心依赖 | 仅 SLF4J（且仅在需要日志的模块）       | `sip-message` / `sip-codec` 连 SLF4J 都不引入 |
 | 框架适配    | 暂不做                              | 先打磨纯库；Spring Boot starter 是后续可选模块 |
 | 解析器       | 手写递归下降                         | 不使用 ANTLR / 正则 / parser combinator |
 | 消息模型    | 不可变 record + sealed              | 模式匹配即穷尽；后续可加更多 `permits` |
+
+> 所有重要架构决策记录在 [`docs/adr/`](docs/adr/) 目录下，遵循 ADR (Architecture Decision Record) 格式。
 
 ## 构建
 
