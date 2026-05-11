@@ -2,6 +2,10 @@
 # binary disables any text transformation git or editors might otherwise apply.
 *.raw binary
 
+# Pre-generated test keystore — keep as opaque binary bytes.
+*.p12 binary
+*.jks binary
+
 # Java sources, properties, markdown — normal LF normalisation in repo.
 *.java     text eol=lf
 *.xml      text eol=lf
