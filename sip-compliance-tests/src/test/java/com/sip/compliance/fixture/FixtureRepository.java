@@ -122,7 +122,11 @@ public final class FixtureRepository {
         Optional<String> method = optional(p, "request.method");
         Optional<String> requestUri = optional(p, "request.uri");
         Optional<Integer> status = optional(p, "response.status").map(Integer::parseInt);
-        Optional<String> reason = optional(p, "response.reason");
+        // response.reason allows an explicit empty value — RFC 3261 §7.2
+        // permits an empty Reason-Phrase (see RFC 4475 §3.1.1.13).
+        Optional<String> reason = p.containsKey("response.reason")
+                ? Optional.of(p.getProperty("response.reason", ""))
+                : Optional.empty();
         String version = p.getProperty("sip.version", "SIP/2.0");
         int headerCount = Integer.parseInt(required(p, "header.count", id));
         int bodyLength = Integer.parseInt(p.getProperty("body.length", "0"));
@@ -132,10 +136,12 @@ public final class FixtureRepository {
                     "fixture " + id + ": request fixtures must declare both "
                             + "request.method and request.uri");
         }
-        if (kind == MessageKind.RESPONSE && (status.isEmpty() || reason.isEmpty())) {
+        if (kind == MessageKind.RESPONSE
+                && (status.isEmpty() || !p.containsKey("response.reason"))) {
             throw new IllegalStateException(
                     "fixture " + id + ": response fixtures must declare both "
-                            + "response.status and response.reason");
+                            + "response.status and response.reason "
+                            + "(use 'response.reason = ' for an empty Reason-Phrase)");
         }
         if (bodyLength < 0 || bodyLength > rawSize) {
             throw new IllegalStateException(

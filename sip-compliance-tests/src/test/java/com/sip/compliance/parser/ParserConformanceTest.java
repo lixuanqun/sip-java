@@ -4,7 +4,9 @@ import com.sip.codec.SipCodecException;
 import com.sip.codec.SipEncoder;
 import com.sip.codec.SipParser;
 import com.sip.codec.typed.ContactParser;
+import com.sip.codec.typed.NameAddrParser;
 import com.sip.codec.typed.ViaParser;
+import com.sip.message.header.HeaderName;
 import com.sip.compliance.fixture.FixtureExpectation;
 import com.sip.compliance.fixture.FixtureRepository;
 import com.sip.compliance.fixture.MessageKind;
@@ -176,17 +178,36 @@ class ParserConformanceTest {
         FixtureExpectation.Reject r = (FixtureExpectation.Reject) fx.expectation();
         SipMessage msg = SipParser.parse(fx.bytes());
 
-        SipCodecException viaError = catchThrowableOfType(
-                SipCodecException.class, () -> ViaParser.parseAll(msg.headers()));
-        SipCodecException contactError = catchThrowableOfType(
-                SipCodecException.class, () -> ContactParser.parseAll(msg.headers()));
-
-        SipCodecException either = viaError != null ? viaError : contactError;
-        assertThat(either)
+        SipCodecException error = firstTypedFailure(msg);
+        assertThat(error)
                 .as(fx.id() + ": at least one typed-header parser must reject")
                 .isNotNull();
-        assertThat(either.category())
+        assertThat(error.category())
                 .as(fx.id() + ": typed-header rejection category mismatch")
                 .isEqualTo(r.category());
+    }
+
+    /**
+     * Run each typed-header parser in turn and return the first failure. The
+     * order mirrors what a real receiver would do — Via first (it's needed
+     * for routing), then From / To (needed for dialog), then Contact (needed
+     * for routing 3xx and binding state).
+     */
+    private static SipCodecException firstTypedFailure(SipMessage msg) {
+        SipCodecException err;
+        err = catchThrowableOfType(SipCodecException.class,
+                () -> ViaParser.parseAll(msg.headers()));
+        if (err != null) return err;
+        err = catchThrowableOfType(SipCodecException.class,
+                () -> msg.headers().first(HeaderName.FROM)
+                        .ifPresent(h -> NameAddrParser.parseSingle(h.value())));
+        if (err != null) return err;
+        err = catchThrowableOfType(SipCodecException.class,
+                () -> msg.headers().first(HeaderName.TO)
+                        .ifPresent(h -> NameAddrParser.parseSingle(h.value())));
+        if (err != null) return err;
+        err = catchThrowableOfType(SipCodecException.class,
+                () -> ContactParser.parseAll(msg.headers()));
+        return err;
     }
 }

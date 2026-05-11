@@ -1,0 +1,37 @@
+RFC 4475 §3.1.1.5 — Use of % When It Is Not an Escape
+
+Request whose Method token contains a `%`. The character is NOT escape
+syntax here — the method is the literal string `RE%47IST%45R`, which
+is an UNKNOWN method (not equivalent to REGISTER). Parser must accept
+structurally; the unknown method becomes a custom (non-interned)
+SipMethod instance.
+
+The message also exercises:
+ - `%Z%45` in display names (treated as opaque token characters)
+ - `C%6Fntact` as a header name (an unknown extension header, NOT a
+   compact form of Contact)
+
+Provenance: extracted byte-for-byte from RFC 4475 §3.1.1.5
+(message id `esc02`).
+
+--- raw ---
+RE%47IST%45R sip:registrar.example.com SIP/2.0
+To: "%Z%45" <sip:resource@example.com>
+From: "%Z%45" <sip:resource@example.com>;tag=f232jadfj23
+Call-ID: esc02.asdfnqwo34rq23i34jrjasdcnl23nrlknsdf
+Via: SIP/2.0/TCP host.example.com;branch=z9hG4bK209%fzsnel234
+CSeq: 29344 RE%47IST%45R
+Max-Forwards: 70
+Contact: <sip:alias1@host1.example.com>
+C%6Fntact: <sip:alias2@host2.example.com>
+Contact: <sip:alias3@host3.example.com>
+l: 0
+
+--- expect ---
+verdict = accept
+message.type    = request
+request.method  = RE%47IST%45R
+request.uri     = sip:registrar.example.com
+sip.version     = SIP/2.0
+header.count    = 10
+body.length     = 0

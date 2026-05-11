@@ -8,15 +8,17 @@ line, with each line indented by 6 spaces.  The message ends at the next
 RFC pagination boundary (a form-feed character ``\\x0c`` or a "Sparks, et
 al. Informational [Page N]" footer block) or at the next section header.
 
+This extractor also expands the RFC 4475 §2.2 ``<hex>XX YY ZZ</hex>``
+notation into literal bytes. Output is written as LF-terminated lines
+where the hex spans are decoded; downstream tooling
+(``tools/write_fixture.py``) transcodes LF to CRLF and the hex bytes
+land verbatim on the wire.
+
 Usage:
     python3 tools/rfc4475/extract_message.py <message-id> > out.txt
 
 Example:
     python3 tools/rfc4475/extract_message.py lwsdisp
-
-The extractor strips the leading 6 spaces, drops form-feed pagination,
-preserves blank lines (which delimit headers from body) and returns the
-result on stdout (LF endings — callers wrap it into a .fixture source).
 """
 
 from __future__ import annotations
