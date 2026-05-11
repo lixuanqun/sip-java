@@ -49,6 +49,12 @@ body.length     = 0                # optional, defaults to 0
 ```properties
 error.category = malformed-start-line
 error.detail   = "missing SIP-Version token after Request-URI"
+
+# Which parser phase is expected to fire. Defaults to "structural" — the
+# wire-format parser itself. Use "typed-header" for fixtures that the
+# structural parser tolerates but typed Via/From/To/CSeq/etc. parsers
+# must reject. Use "transaction" / "dialog" for higher-layer rejections.
+parser.phase   = structural
 ```
 
 The `error.category` is a stable lower-kebab-case taxonomy:
