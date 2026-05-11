@@ -26,3 +26,4 @@
 | 编号 | 标题 | 状态 |
 | ---- | ---- | ---- |
 | [ADR-0001](0001-transport-layer-selection.md) | 传输层选型：JDK 21 虚拟线程 + NIO vs Netty | Accepted |
+| [ADR-0002](0002-transaction-layer-design.md) | 事务层设计：四 FSM + 时间轮 + 虚拟线程 | Accepted |
