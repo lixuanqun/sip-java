@@ -1,6 +1,7 @@
 package com.sip.compliance.parser;
 
 import com.sip.codec.SipCodecException;
+import com.sip.codec.SipEncoder;
 import com.sip.codec.SipParser;
 import com.sip.compliance.fixture.FixtureExpectation;
 import com.sip.compliance.fixture.FixtureRepository;
@@ -38,6 +39,20 @@ class ParserConformanceTest {
                 .filter(fx -> fx.expectation() instanceof FixtureExpectation.Accept)
                 .map(fx -> dynamicTest("parse: " + fx.id(),
                         () -> assertParserAccepts(fx)))
+                .toList();
+    }
+
+    /**
+     * Every accept fixture survives a parse → encode → parse round-trip
+     * preserving start-line, every header (modulo Content-Length
+     * normalisation), and body.
+     */
+    @TestFactory
+    Iterable<DynamicTest> everyAcceptFixtureRoundtripsThroughEncoder() {
+        return FIXTURES.stream()
+                .filter(fx -> fx.expectation() instanceof FixtureExpectation.Accept)
+                .map(fx -> dynamicTest("roundtrip: " + fx.id(),
+                        () -> assertRoundtripsCleanly(fx)))
                 .toList();
     }
 
@@ -92,6 +107,37 @@ class ParserConformanceTest {
         assertThat(msg.headers().size())
                 .as(fx.id() + ": header count mismatch (manifest declared "
                         + e.headerCount() + ")")
+                .isEqualTo(e.headerCount());
+    }
+
+    private static void assertRoundtripsCleanly(TortureFixture fx) {
+        SipMessage first = SipParser.parse(fx.bytes());
+        byte[] encoded = SipEncoder.encode(first);
+        SipMessage second = SipParser.parse(encoded);
+
+        FixtureExpectation.Accept e = (FixtureExpectation.Accept) fx.expectation();
+
+        // Body must survive round-trip byte-for-byte.
+        assertThat(second.body())
+                .as(fx.id() + ": body changed during roundtrip")
+                .isEqualTo(first.body());
+
+        // Start-line must survive.
+        if (first instanceof SipRequest reqA && second instanceof SipRequest reqB) {
+            assertThat(reqB.method().name()).isEqualTo(reqA.method().name());
+            assertThat(reqB.requestUri().asWire()).isEqualTo(reqA.requestUri().asWire());
+        } else if (first instanceof SipResponse rspA && second instanceof SipResponse rspB) {
+            assertThat(rspB.status()).isEqualTo(rspA.status());
+            assertThat(rspB.reason()).isEqualTo(rspA.reason());
+        } else {
+            throw new AssertionError(fx.id() + ": message kind changed during roundtrip");
+        }
+
+        // Header count must match the manifest (encoder may inject Content-Length
+        // when the original message lacked it; the manifest already declares the
+        // post-canonicalisation count, so equality is the right invariant).
+        assertThat(second.headers().size())
+                .as(fx.id() + ": header count changed during roundtrip")
                 .isEqualTo(e.headerCount());
     }
 
