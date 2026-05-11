@@ -1,0 +1,8 @@
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP pc33.atlanta.example.com;branch=z9hG4bKnashds10
+To: <sip:carol@chicago.example.com>;tag=a6c85cf
+From: Alice <sip:alice@atlanta.example.com>;tag=1928301774
+Call-ID: a84b4c76e66710
+CSeq: 63104 OPTIONS
+Content-Length: 0
+

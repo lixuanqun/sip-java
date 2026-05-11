@@ -1,0 +1,18 @@
+Request-Line missing the SIP-Version token. RFC 3261 §7.1 requires three
+tokens separated by single SP: Method SP Request-URI SP SIP-Version CRLF.
+The parser must reject this and report it under malformed-start-line.
+
+--- raw ---
+OPTIONS sip:carol@chicago.example.com
+Via: SIP/2.0/UDP pc33.atlanta.example.com;branch=z9hG4bKnashds10
+Max-Forwards: 70
+To: <sip:carol@chicago.example.com>
+From: Alice <sip:alice@atlanta.example.com>;tag=1928301774
+Call-ID: a84b4c76e66710
+CSeq: 63104 OPTIONS
+Content-Length: 0
+
+--- expect ---
+verdict = reject
+error.category = malformed-start-line
+error.detail   = Request-Line missing SIP-Version token

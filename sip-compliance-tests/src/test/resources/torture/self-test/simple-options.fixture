@@ -1,0 +1,23 @@
+A minimal, well-formed OPTIONS request. Acts as the baseline "happy path"
+that any parser worth shipping must handle.
+
+--- raw ---
+OPTIONS sip:carol@chicago.example.com SIP/2.0
+Via: SIP/2.0/UDP pc33.atlanta.example.com;branch=z9hG4bKnashds10
+Max-Forwards: 70
+To: <sip:carol@chicago.example.com>
+From: Alice <sip:alice@atlanta.example.com>;tag=1928301774
+Call-ID: a84b4c76e66710
+CSeq: 63104 OPTIONS
+Contact: <sip:alice@pc33.atlanta.example.com>
+Accept: application/sdp
+Content-Length: 0
+
+--- expect ---
+verdict = accept
+message.type    = request
+request.method  = OPTIONS
+request.uri     = sip:carol@chicago.example.com
+sip.version     = SIP/2.0
+header.count    = 9
+body.length     = 0
