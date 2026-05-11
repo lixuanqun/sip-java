@@ -3,6 +3,8 @@ package com.sip.compliance.parser;
 import com.sip.codec.SipCodecException;
 import com.sip.codec.SipEncoder;
 import com.sip.codec.SipParser;
+import com.sip.codec.typed.ContactParser;
+import com.sip.codec.typed.ViaParser;
 import com.sip.compliance.fixture.FixtureExpectation;
 import com.sip.compliance.fixture.FixtureRepository;
 import com.sip.compliance.fixture.MessageKind;
@@ -59,8 +61,7 @@ class ParserConformanceTest {
     /**
      * Reject-conformance is scoped to the {@code structural} parser phase.
      * Fixtures whose rejection happens later in the pipeline (typed-header
-     * parsing, transaction layer, …) live in the repository but are filtered
-     * out here and become the gate for whichever phase ships them.
+     * parsing, transaction layer, …) are tested separately below.
      */
     @TestFactory
     Iterable<DynamicTest> everyStructuralRejectFixtureIsRejectedWithDeclaredCategory() {
@@ -69,6 +70,24 @@ class ParserConformanceTest {
                         && "structural".equals(r.phase()))
                 .map(fx -> dynamicTest("reject: " + fx.id(),
                         () -> assertParserRejects(fx)))
+                .toList();
+    }
+
+    /**
+     * Typed-header phase rejections: the structural parser is tolerant
+     * but a typed Via / Contact / From / To parser must reject. We run
+     * each fixture through the structural parser then through the typed
+     * Via and Contact parsers; the test passes when at least one of the
+     * typed parsers throws a {@link SipCodecException} matching the
+     * declared category.
+     */
+    @TestFactory
+    Iterable<DynamicTest> everyTypedRejectFixtureIsRejectedByATypedHeaderParser() {
+        return FIXTURES.stream()
+                .filter(fx -> fx.expectation() instanceof FixtureExpectation.Reject r
+                        && "typed-header".equals(r.phase()))
+                .map(fx -> dynamicTest("typed-reject: " + fx.id(),
+                        () -> assertTypedHeaderParserRejects(fx)))
                 .toList();
     }
 
@@ -150,6 +169,24 @@ class ParserConformanceTest {
                 .isNotNull();
         assertThat(thrown.category())
                 .as(fx.id() + ": category mismatch")
+                .isEqualTo(r.category());
+    }
+
+    private static void assertTypedHeaderParserRejects(TortureFixture fx) {
+        FixtureExpectation.Reject r = (FixtureExpectation.Reject) fx.expectation();
+        SipMessage msg = SipParser.parse(fx.bytes());
+
+        SipCodecException viaError = catchThrowableOfType(
+                SipCodecException.class, () -> ViaParser.parseAll(msg.headers()));
+        SipCodecException contactError = catchThrowableOfType(
+                SipCodecException.class, () -> ContactParser.parseAll(msg.headers()));
+
+        SipCodecException either = viaError != null ? viaError : contactError;
+        assertThat(either)
+                .as(fx.id() + ": at least one typed-header parser must reject")
+                .isNotNull();
+        assertThat(either.category())
+                .as(fx.id() + ": typed-header rejection category mismatch")
                 .isEqualTo(r.category());
     }
 }

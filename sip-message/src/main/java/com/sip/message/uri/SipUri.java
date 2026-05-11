@@ -1,5 +1,6 @@
 package com.sip.message.uri;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -41,8 +42,8 @@ public record SipUri(
         if (port < -1 || port > 65535) {
             throw new IllegalArgumentException("invalid port: " + port);
         }
-        params  = Map.copyOf(params);
-        headers = Map.copyOf(headers);
+        params  = Collections.unmodifiableMap(new LinkedHashMap<>(params));
+        headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
     }
 
     @Override
