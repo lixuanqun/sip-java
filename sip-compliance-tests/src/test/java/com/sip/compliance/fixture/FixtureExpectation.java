@@ -29,6 +29,16 @@ public sealed interface FixtureExpectation
             int headerCount,
             int bodyLength) implements FixtureExpectation { }
 
-    /** The parser must reject this fixture; the category groups the failure. */
-    record Reject(String category, String detail) implements FixtureExpectation { }
+    /**
+     * The parser must reject this fixture; the category groups the failure.
+     *
+     * @param phase identifies WHICH layer of the parsing pipeline is
+     *              expected to reject. {@code "structural"} (default) means
+     *              the wire-format parser itself. Later phases —
+     *              {@code "typed-header"}, {@code "transaction"},
+     *              {@code "dialog"} — fire only after richer parsing
+     *              capabilities land. Tests for a given phase ignore
+     *              fixtures whose rejection happens at a later phase.
+     */
+    record Reject(String category, String detail, String phase) implements FixtureExpectation { }
 }

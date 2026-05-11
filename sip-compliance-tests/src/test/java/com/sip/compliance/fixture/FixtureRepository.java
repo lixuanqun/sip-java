@@ -150,7 +150,8 @@ public final class FixtureRepository {
     private static FixtureExpectation.Reject parseReject(String id, Properties p) {
         String category = required(p, "error.category", id);
         String detail = p.getProperty("error.detail", "");
-        return new FixtureExpectation.Reject(category, detail);
+        String phase = p.getProperty("parser.phase", "structural").trim();
+        return new FixtureExpectation.Reject(category, detail, phase);
     }
 
     private static MessageKind parseKind(String id, String raw) {

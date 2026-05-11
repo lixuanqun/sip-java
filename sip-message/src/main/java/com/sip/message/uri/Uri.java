@@ -13,4 +13,15 @@ public sealed interface Uri permits SipUri, OpaqueUri {
 
     /** URI scheme, lowercase (e.g. {@code sip}, {@code sips}, {@code tel}). */
     String scheme();
+
+    /**
+     * Returns the canonical wire representation of this URI, suitable for
+     * appearing in a Request-Line or a header field value (e.g.
+     * {@code "sip:alice@atlanta.example.com"}).
+     *
+     * <p>The output of this method round-trips through the URI parser
+     * for any URI the parser accepted, modulo whitespace normalisation
+     * described in RFC 3261 §19.1.4.</p>
+     */
+    String asWire();
 }

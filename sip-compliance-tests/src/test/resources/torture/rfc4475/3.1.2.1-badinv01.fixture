@@ -33,3 +33,4 @@ a=rtpmap:31 LPC
 verdict = reject
 error.category = malformed-header
 error.detail   = extraneous separators in Via and Contact header values
+parser.phase   = typed-header
