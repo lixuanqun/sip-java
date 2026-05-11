@@ -21,15 +21,17 @@
 
 ```
 sip-stack-parent
-├── sip-message              不可变消息模型（sealed + record）              [零依赖]
-├── sip-codec                wire-format 解析/编码 + typed headers           [+sip-message]
-├── sip-transport-api        传输 SPI 纯接口                                 [+sip-message]
-├── sip-transport-nio        JDK 21 NIO + 虚拟线程默认实现（UDP + TCP）     [+codec, +slf4j]
-├── sip-transaction          RFC 3261 §17 四个事务 FSM + 时间轮              [+transport-api]
-├── sip-dialog               RFC 3261 §12 对话层（Route Set / Target Refresh）[+transaction]
-├── sip-ua                   高级 UA API（REGISTER / OPTIONS / Digest 鉴权） [+dialog]
-├── sip-gb28181              GB/T 28181-2016 应用层（MANSCDP XML）          [+ua]
-└── sip-compliance-tests    RFC 4475 / RFC 5118 合规测试                    [test-only]
+├── sip-message              不可变消息模型（sealed + record）                       [零依赖]
+├── sip-codec                wire-format 解析/编码 + typed headers + URI parser      [+sip-message]
+├── sip-transport-api        传输 SPI 纯接口                                          [+sip-message]
+├── sip-transport-nio        JDK 21 NIO 默认实现（UDP / TCP / TLS / WebSocket）       [+codec, +slf4j]
+├── sip-transaction          RFC 3261 §17 四个事务 FSM + 时间轮                       [+transport-api]
+├── sip-dialog               RFC 3261 §12 对话层（Route Set / Target Refresh）        [+transaction]
+├── sip-ua                   高级 UA API（REGISTER / OPTIONS / Digest 鉴权）           [+dialog]
+├── sip-gb28181              GB/T 28181-2016 应用层（MANSCDP XML）                    [+ua]
+├── sip-spring-boot-starter  可选 Spring Boot 3 自动配置层                            [+ua, +spring]
+├── sip-compliance-tests     RFC 4475 / RFC 5118 合规测试（默认 verify）              [test-only]
+└── sip-interop-tests        Testcontainers + Kamailio 互操作测试（'interop' profile）[test-only]
 ```
 
 ## 关键决策
@@ -51,6 +53,28 @@ sip-stack-parent
 | 框架适配 | 暂不做（纯库优先） |
 
 ## 快速上手
+
+### 0. Spring Boot 自动配置（推荐）
+
+```xml
+<dependency>
+    <groupId>com.sip</groupId>
+    <artifactId>sip-spring-boot-starter</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+```yaml
+# application.yml
+sip:
+  transport:
+    udp:
+      enabled: true
+      host: 0.0.0.0
+      port: 5060
+```
+
+容器即可注入 `Transport` / `TimerScheduler` / `RegistrationClient` / `OptionsProbe`。
 
 ### 1. 解析 / 编码
 
@@ -112,24 +136,41 @@ transport.send(message, platformEndpoint);
 
 - [x] **Phase 0** — 骨架 + ADR-0001
 - [x] **Phase 1** — typed headers（Via / NameAddr / CSeq / Contact / Route / 简单整数头 / Call-ID）
-- [x] **Phase 2** — 解析器 + 编码器（含 SipUriParser）+ RFC 4475 闸门
+- [x] **Phase 2** — 解析器 + 编码器（含 SipUriParser）+ RFC 4475 闸门（12 个 fixture）
 - [x] **Phase 3** — `sip-transport-nio`（UDP + TCP）
 - [x] **Phase 4** — 事务层四个 FSM + 时间轮（ADR-0002）
 - [x] **Phase 5** — Dialog + REGISTER + OPTIONS + Digest 鉴权（RFC 7616）
 - [x] **Phase 7** — GB28181 应用层（MANSCDP XML）
-- [ ] **Phase 8** — TLS / WebSocket 传输
-- [ ] **Phase 9** — 互操作测试（Kamailio / Asterisk + SIPp）
-- [ ] **Phase 10** — Spring Boot starter（可选）
+- [x] **Phase 8** — TLS（RFC 5922）+ WebSocket（RFC 7118）传输
+- [x] **Phase 9** — Testcontainers + Kamailio 互操作测试骨架（`-Pinterop` 触发）
+- [x] **Phase 10** — Spring Boot 3 starter
 
 ## 测试
 
-```
+```bash
+# 默认：11 modules，~225 个测试（不包含 interop）
 mvn -B verify
+
+# 启用互操作测试（需要 Docker）
+mvn -B verify -Pinterop
 ```
 
 要求：**JDK 21+**、Maven 3.8+。
 
-当前规模：**10 modules、169 个测试**（含 34 个合规动态测试）。
+| Module | tests |
+|--------|------:|
+| sip-message | 10 |
+| sip-codec | 69 |
+| sip-transport-api | — |
+| sip-transport-nio | 12（3 UDP + 4 TCP + 2 TLS + 3 WS）|
+| sip-transaction | 18 |
+| sip-dialog | 5 |
+| sip-ua | 12 |
+| sip-gb28181 | 11 |
+| sip-spring-boot-starter | 4 |
+| sip-compliance-tests | 65（含 36 个动态合规闸门）|
+| sip-interop-tests | 2（Docker 缺位时自动跳过）|
+| **total** | **~225** |
 
 ### 合规闸门
 
