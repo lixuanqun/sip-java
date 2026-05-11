@@ -7,5 +7,6 @@
 module com.sip.message {
     exports com.sip.message;
     exports com.sip.message.header;
+    exports com.sip.message.header.typed;
     exports com.sip.message.uri;
 }

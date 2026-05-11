@@ -11,4 +11,5 @@ module com.sip.codec {
     requires transitive com.sip.message;
 
     exports com.sip.codec;
+    exports com.sip.codec.typed;
 }
