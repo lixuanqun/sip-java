@@ -7,6 +7,7 @@
 module com.sip.transaction {
     requires transitive com.sip.message;
     requires transitive com.sip.transport.api;
+    requires com.sip.codec;
     requires org.slf4j;
 
     exports com.sip.transaction;
