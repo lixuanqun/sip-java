@@ -32,6 +32,7 @@ Usage:
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -65,9 +66,32 @@ def split(text: str) -> tuple[str, str]:
     return raw, expect
 
 
+_HEX_SPAN = re.compile(r"<hex>([0-9A-Fa-f\s]+)</hex>")
+
+
 def to_crlf(text: str) -> bytes:
-    """LF → CRLF transcoding. Idempotent for already-CRLF input."""
-    return text.replace("\r\n", "\n").replace("\n", "\r\n").encode("ascii")
+    """LF → CRLF transcoding + RFC 4475 §2.2 ``<hex>`` span expansion.
+
+    The output is a byte string. ASCII characters in ``text`` are emitted
+    unchanged (with LF rewritten to CRLF for SIP line endings); every
+    ``<hex>HH HH HH</hex>`` span is replaced by the literal bytes it
+    encodes. Whitespace inside the span (including newlines) is ignored.
+    """
+    normalised = text.replace("\r\n", "\n").replace("\n", "\r\n")
+
+    # Walk the string and emit either ASCII bytes or expanded hex spans.
+    out = bytearray()
+    pos = 0
+    for match in _HEX_SPAN.finditer(normalised):
+        out.extend(normalised[pos:match.start()].encode("ascii"))
+        hex_text = "".join(match.group(1).split())
+        if len(hex_text) % 2 != 0:
+            raise SystemExit(
+                f"<hex> span has odd number of digits: {match.group(0)!r}")
+        out.extend(bytes.fromhex(hex_text))
+        pos = match.end()
+    out.extend(normalised[pos:].encode("ascii"))
+    return bytes(out)
 
 
 def main(argv: list[str]) -> int:

@@ -1,0 +1,31 @@
+RFC 4475 §3.1.1.13 — Empty Reason Phrase
+
+100 response with no reason phrase. Per §7.2 the SP after Status-Code
+is required; the reason text itself MAY be empty. Conformant parsers
+must accept this.
+
+Note: the source uses RFC 4475 §2.2 <hex>20</hex> notation to make the
+trailing SP visible on the page; the generator transcodes that to a
+literal 0x20 byte.
+
+Provenance: extracted byte-for-byte from RFC 4475 §3.1.1.13
+(message id `noreason`).
+
+--- raw ---
+SIP/2.0 100<hex>20</hex>
+Via: SIP/2.0/UDP 192.0.2.105;branch=z9hG4bK2398ndaoe
+Call-ID: noreason.asndj203insdf99223ndf
+CSeq: 35 INVITE
+From: <sip:user@example.com>;tag=39ansfi3
+To: <sip:user@example.edu>;tag=902jndnke3
+Content-Length: 0
+Contact: <sip:user@host105.example.com>
+
+--- expect ---
+verdict = accept
+message.type    = response
+response.status = 100
+response.reason =
+sip.version     = SIP/2.0
+header.count    = 7
+body.length     = 0

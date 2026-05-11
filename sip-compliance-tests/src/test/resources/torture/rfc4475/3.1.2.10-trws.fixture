@@ -1,0 +1,27 @@
+RFC 4475 §3.1.2.10 — SP Characters at End of Request-Line
+
+Request-Line has two SP characters after `SIP/2.0` (rendered via
+<hex>2020</hex>). RFC 3261 §7.1 ABNF doesn't allow trailing whitespace
+on the start-line. Our structural parser surfaces this as
+`unknown-version` because the version token literally becomes
+"SIP/2.0  " which doesn't match any known version.
+
+Provenance: extracted byte-for-byte from RFC 4475 §3.1.2.10
+(message id `trws`).
+
+--- raw ---
+OPTIONS sip:remote-target@example.com SIP/2.0<hex>2020</hex>
+Via: SIP/2.0/TCP host1.example.com;branch=z9hG4bK299342093
+To: <sip:remote-target@example.com>
+From: <sip:local-resource@example.com>;tag=329429089
+Call-ID: trws.oicu34958239neffasdhr2345r
+Accept: application/sdp
+CSeq: 238923 OPTIONS
+Max-Forwards: 70
+Content-Length: 0
+
+--- expect ---
+verdict = reject
+error.category = unknown-version
+error.detail   = trailing SP turns the version token into 'SIP/2.0  '
+parser.phase   = structural
