@@ -32,6 +32,7 @@
         <module>sip-transaction</module>
         <module>sip-dialog</module>
         <module>sip-ua</module>
+        <module>sip-gb28181</module>
         <module>sip-compliance-tests</module>
     </modules>
 
@@ -90,6 +91,11 @@
             <dependency>
                 <groupId>com.sip</groupId>
                 <artifactId>sip-ua</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sip</groupId>
+                <artifactId>sip-gb28181</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
