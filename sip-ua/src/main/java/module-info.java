@@ -14,4 +14,5 @@ module com.sip.ua {
     requires org.slf4j;
 
     exports com.sip.ua;
+    exports com.sip.ua.auth;
 }
