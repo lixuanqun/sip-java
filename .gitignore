@@ -31,6 +31,11 @@ Thumbs.db
 # Compiled class files
 *.class
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
 # Package files
 *.jar
 *.war

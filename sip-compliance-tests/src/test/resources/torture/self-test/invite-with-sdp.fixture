@@ -1,0 +1,31 @@
+INVITE carrying an SDP offer (RFC 3264). Exercises Content-Length-driven
+body framing and Content-Type recognition. The body length below counts
+only the SDP payload (after the empty CRLF line).
+
+--- raw ---
+INVITE sip:bob@biloxi.example.com SIP/2.0
+Via: SIP/2.0/UDP pc33.atlanta.example.com;branch=z9hG4bKnashds8
+Max-Forwards: 70
+To: Bob <sip:bob@biloxi.example.com>
+From: Alice <sip:alice@atlanta.example.com>;tag=1928301774
+Call-ID: a84b4c76e66710
+CSeq: 314159 INVITE
+Contact: <sip:alice@pc33.atlanta.example.com>
+Content-Type: application/sdp
+Content-Length: 162
+
+v=0
+o=alice 2890844526 2890844526 IN IP4 pc33.atlanta.example.com
+s=-
+c=IN IP4 pc33.atlanta.example.com
+t=0 0
+m=audio 49170 RTP/AVP 0
+a=rtpmap:0 PCMU/8000
+--- expect ---
+verdict = accept
+message.type    = request
+request.method  = INVITE
+request.uri     = sip:bob@biloxi.example.com
+sip.version     = SIP/2.0
+header.count    = 9
+body.length     = 162

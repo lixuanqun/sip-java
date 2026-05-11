@@ -1,0 +1,11 @@
+# SIP wire-format fixtures must preserve CRLF byte-for-byte. Treating them as
+# binary disables any text transformation git or editors might otherwise apply.
+*.raw binary
+
+# Java sources, properties, markdown — normal LF normalisation in repo.
+*.java     text eol=lf
+*.xml      text eol=lf
+*.yml      text eol=lf
+*.yaml     text eol=lf
+*.md       text eol=lf
+*.properties text eol=lf
