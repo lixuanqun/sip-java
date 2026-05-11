@@ -1,5 +1,6 @@
 package com.sip.message.header.typed;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -44,7 +45,7 @@ public record ViaHeader(
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(sentBy, "sentBy");
         Objects.requireNonNull(params, "params");
-        params = Map.copyOf(params);
+        params = Collections.unmodifiableMap(new LinkedHashMap<>(params));
     }
 
     /** RFC 3261 §17 — the transaction-identifying parameter. */
